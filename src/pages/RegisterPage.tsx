@@ -1,8 +1,39 @@
-import React from 'react'
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { useRedirectPath } from "../auth/useRedirectPath" 
+import { signup } from "../auth/authServices"
+import AuthForm from "../auth/AuthForm"
 
 function RegisterPage() {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const navigate = useNavigate()
+  const from = useRedirectPath()
+
+  const handleSignUp = async () => {
+    try {
+      await signup(email, password)
+      navigate(from, { replace: true })
+    } catch (err: any) {
+      setError(err.message)
+    }
+  }
+
   return (
-    <div>RegisterPage</div>
+    <div className="mt-50">
+      <AuthForm
+        title="Create account"
+        error={error}
+        onSubmit={handleSignUp}
+        setEmail={(e) => setEmail(e.target.value)}
+        setPassword={(e) => setPassword(e.target.value)}
+        ctaText="You already have an account?"
+        ctaLink="/login"
+        ctaLinkText="Sign in here"
+        buttonText="Sign Up"
+      />
+    </div>
   )
 }
 
