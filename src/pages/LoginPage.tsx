@@ -19,7 +19,8 @@ function LoginPage() {
     } catch (err: any) {
       setError(err.message)
     }
-  };
+  }
+  
   return (
     <div className="mt-50">
       <AuthForm
@@ -28,8 +29,9 @@ function LoginPage() {
       onSubmit={handleLogin}
       setEmail={(e) => setEmail(e.target.value)}
       setPassword={(e) => setPassword(e.target.value)}
+      isRegister={false}
       ctaText="You don't have an account?"
-      ctaLink="/signUp"
+      ctaLink="/signup"
       ctaLinkText="Sign up here"
       buttonText="Login"/>
     </div>

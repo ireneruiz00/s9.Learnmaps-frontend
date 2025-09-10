@@ -6,18 +6,25 @@ import YourLM from "./pages/YourLM"
 import FormPage from "./pages/FormPage"
 import LearnmapViewPage from "./pages/LearnmapViewPage"
 import LearnmapEditPage from "./pages/LearnmapEditPage"
-import ProtectedRoute from "./ProtectedRoutes copy"
+import ProtectedRoute from "./ProtectedRoutes"
+import LoginPage from "./pages/LoginPage"
+import RegisterPage from "./pages/RegisterPage"
+import HeaderLayout from "./layouts/HeaderLayout"
 
 function AppRoutes() {
   return (
     <Routes>
         <Route path='/' element={<LandingPage/>}/>
-        <Route path='/home' element={<ProtectedRoute><HomePage/></ProtectedRoute>}/>
-        <Route path='/explorer' element={<ProtectedRoute><ExplorerPage/></ProtectedRoute>}/>
-        <Route path='/your-learnmaps' element={<ProtectedRoute><YourLM/></ProtectedRoute>}/>
-        <Route path='/form-create-learnmap' element={<ProtectedRoute><FormPage/></ProtectedRoute>}/>
-        <Route path='/learnmap-edit' element={<ProtectedRoute><LearnmapEditPage/></ProtectedRoute>}/> {/*/title? */}
-        <Route path='/learnmap-view' element={<ProtectedRoute><LearnmapViewPage/></ProtectedRoute>}/>
+        <Route path='/login' element={<LoginPage/>}/>
+        <Route path='/signup' element={<RegisterPage/>}/>
+        <Route element={<HeaderLayout/>}>
+          <Route path='/home' element={<ProtectedRoute><HomePage/></ProtectedRoute>}/>
+          <Route path='/explorer' element={<ProtectedRoute><ExplorerPage/></ProtectedRoute>}/>
+          <Route path='/your-learnmaps' element={<ProtectedRoute><YourLM/></ProtectedRoute>}/>
+          <Route path='/form-create-learnmap' element={<ProtectedRoute><FormPage/></ProtectedRoute>}/>
+          <Route path='/learnmap-edit' element={<ProtectedRoute><LearnmapEditPage/></ProtectedRoute>}/> {/*/title? */}
+          <Route path='/learnmap-view' element={<ProtectedRoute><LearnmapViewPage/></ProtectedRoute>}/>
+        </Route>
     </Routes>
   )
 }
