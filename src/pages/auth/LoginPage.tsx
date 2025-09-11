@@ -1,8 +1,8 @@
-import AuthForm from "../auth/AuthForm";
+import AuthForm from "../../auth/AuthForm";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useRedirectPath } from "../auth/useRedirectPath"; 
-import { login } from "../auth/authServices";
+import { useRedirectPath } from "../../auth/useRedirectPath"; 
+import { login } from "../../auth/authServices";
 
 
 function LoginPage() {

@@ -17,7 +17,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-  console.log("🔥 Firebase user:", firebaseUser)
+  console.log("Firebase user:", firebaseUser)
   setUser(firebaseUser)
   setLoading(false)
   if (!firebaseUser) {

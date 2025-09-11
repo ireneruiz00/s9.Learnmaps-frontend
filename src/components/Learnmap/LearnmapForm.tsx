@@ -1,6 +1,6 @@
 
 //popup
-function FormCreateLM() {
+function LearnMapForm() {
   return (
     <></>
     //title input
@@ -10,4 +10,4 @@ function FormCreateLM() {
   )
 }
 
-export default FormCreateLM
+export default LearnMapForm

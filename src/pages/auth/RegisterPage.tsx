@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { useRedirectPath } from "../auth/useRedirectPath" 
-import { signup } from "../auth/authServices"
+import { useRedirectPath } from "../../auth/useRedirectPath" 
+import { signup } from "../../auth/authServices"
 import { updateProfile } from "firebase/auth"
-import AuthForm from "../auth/AuthForm"
+import AuthForm from "../../auth/AuthForm"
 
 function RegisterPage() {
   const [email, setEmail] = useState("")
