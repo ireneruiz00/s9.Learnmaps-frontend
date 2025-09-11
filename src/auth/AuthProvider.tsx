@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import type { User } from "firebase/auth"
 import type { AuthContextType, UserProfile } from "./authTypes"
 import { auth } from "../firebase"
+import { API_URL } from "../config"
 
 
 const AuthContext = createContext<AuthContextType>({
@@ -28,7 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   try {
     const token = await firebaseUser.getIdToken()
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/user/me`, {
+    const res = await fetch(`${API_URL}/api/user/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
 

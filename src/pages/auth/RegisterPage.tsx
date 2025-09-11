@@ -4,6 +4,7 @@ import { useRedirectPath } from "../../auth/useRedirectPath"
 import { signup } from "../../auth/authServices"
 import { updateProfile } from "firebase/auth"
 import AuthForm from "../../auth/AuthForm"
+import { API_URL } from "../../config"
 
 function RegisterPage() {
   const [email, setEmail] = useState("")
@@ -26,7 +27,7 @@ function RegisterPage() {
       photoURL: photoUrl || undefined
       })
 
-      await fetch(`${import.meta.env.VITE_API_URL}/api/user/me`, {
+      await fetch(`${API_URL}/api/user/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

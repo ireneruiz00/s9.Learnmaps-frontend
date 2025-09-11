@@ -5,11 +5,11 @@ import ExplorerPage from "./pages/ExplorerPage"
 import YourLM from "./pages/UsersLearnmapsPage"
 import FormPage from "./pages/FormPage"
 import LearnmapViewPage from "./pages/LearnmapViewPage"
-import LearnmapEditPage from "./pages/LearnmapCanvasPage"
 import ProtectedRoute from "./ProtectedRoutes"
 import LoginPage from "./pages/auth/LoginPage"
 import RegisterPage from "./pages/auth/RegisterPage"
 import HeaderLayout from "./layouts/HeaderLayout"
+import LearnmapCanvasPage from "./pages/LearnmapCanvasPage"
 
 function AppRoutes() {
   return (
@@ -22,7 +22,7 @@ function AppRoutes() {
           <Route path='/explorer' element={<ProtectedRoute><ExplorerPage/></ProtectedRoute>}/>
           <Route path='/your-learnmaps' element={<ProtectedRoute><YourLM/></ProtectedRoute>}/>
           <Route path='/form-create-learnmap' element={<ProtectedRoute><FormPage/></ProtectedRoute>}/>
-          <Route path='/learnmap-edit' element={<ProtectedRoute><LearnmapEditPage/></ProtectedRoute>}/> {/*/title? */}
+          <Route path='/learnmap/:id' element={<ProtectedRoute><LearnmapCanvasPage/></ProtectedRoute>}/> {/*/title? */}
           <Route path='/learnmap-view' element={<ProtectedRoute><LearnmapViewPage/></ProtectedRoute>}/>
         </Route>
     </Routes>

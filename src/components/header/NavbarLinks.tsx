@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom"
-import Button1 from "../shared/CreateButton"
+import CreateLearnmapButton from "../Learnmap/CreateLearnmapButton"
 
 function NavbarLinks() {
   const links = [
@@ -21,7 +21,7 @@ function NavbarLinks() {
           {link.label}
         </NavLink>
       ))}
-      <Button1 /> {/* botón para crear Learnmap */}
+      <CreateLearnmapButton /> {/* botón para crear Learnmap */}
     </nav>
   )
 }
