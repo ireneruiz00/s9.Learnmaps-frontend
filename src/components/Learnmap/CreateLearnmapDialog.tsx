@@ -1,8 +1,55 @@
+import React, { useState } from "react";
+import { Dialog, DialogHeader, DialogTitle, DialogContent } from "../ui/Dialog";
+import LearnMapForm from "./LearnmapForm";
+import { createLearnmap } from "../../api/learnmapApi";
+import { useNavigate } from "react-router-dom";
+import type { LearnmapFormValues } from "./LearnmapForm";
 
-function CreateLearnmapDialog() {
-  return (
-    <div>CreateLearnmapDialog</div>
-  )
+interface CreateLearnmapDialogProps {
+  open: boolean
+  onClose: () => void
 }
 
-export default CreateLearnmapDialog
+const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClose }) => {
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+
+  const handleCreate = async (values: LearnmapFormValues) => {
+    setLoading(true)
+    try {
+      // payload: tags empty (canvas will be created later)
+      const payload = {
+        title: values.title,
+        category: values.category,
+        description: values.description || "",
+        visibility: values.visibility,
+        tags: [], // tu schema actual; backend acepta tags (vacío)
+        status: "active",
+      }
+
+      const learnmap = await createLearnmap(payload)
+      onClose()
+      // redirige al canvas (usa id devuelto)
+      navigate(`/roadmaps/${learnmap._id}`)
+    } catch (err) {
+      console.error(err)
+      alert("Error creando learnmap")
+    } finally {
+      setLoading(false)
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Crear nuevo learnmap</DialogTitle>
+        </DialogHeader>
+        <LearnMapForm onSubmit={handleCreate} />
+        {loading && <p className="text-sm text-gray-500 mt-2">Creando...</p>}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default CreateLearnmapDialog;
