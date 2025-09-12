@@ -1,8 +1,14 @@
+import React, { useState } from "react";
+import { Button } from "../ui/Button";
+import CreateLearnmapDialog from "./CreateLearnmapDialog";
 
-function CreateLearnmapButton() {
+export const CreateLearnmapButton: React.FC = () => {
+  const [open, setOpen] = useState(false)
+
   return (
-    <div>New LearnMap</div>
+    <>
+      <Button onClick={() => setOpen(true)}>+ Crear Learnmap</Button>
+      <CreateLearnmapDialog open={open} onClose={() => setOpen(false)} />
+    </>
   )
 }
-
-export default CreateLearnmapButton
