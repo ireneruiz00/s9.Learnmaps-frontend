@@ -3,7 +3,7 @@
 import React from "react";
 
 export const NodeEditor: React.FC<{ node: any; onChange: (data: any) => void }> = ({ node, onChange }) => {
-  const data = node.data || {};
+  const data = node.data || {}
   return (
     <div className="p-2 border rounded bg-white shadow">
       <div className="mb-2">
@@ -11,9 +11,9 @@ export const NodeEditor: React.FC<{ node: any; onChange: (data: any) => void }> 
         <input type="color" value={data.color || "#A0AEC0"} onChange={(e) => onChange({ ...data, color: e.target.value })} />
       </div>
       <div>
-        <label className="block text-xs">Texto</label>
+        <label className="block text-xs">Text</label>
         <input className="w-full border rounded px-2 py-1" value={data.label} onChange={(e) => onChange({ ...data, label: e.target.value })} />
       </div>
     </div>
-  );
+  )
 }

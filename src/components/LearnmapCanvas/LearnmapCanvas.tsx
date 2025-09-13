@@ -47,7 +47,7 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         const payload: any = {
           nodes: ns.map((n) => ({ id: n.id, position: n.position, data: n.data })),
           edges: es.map((e) => ({ id: e.id, source: e.source, target: e.target })),
-        };
+        }
         await save(payload)
       } catch (err) {
         console.error("Error autosaving learnmap:", err);

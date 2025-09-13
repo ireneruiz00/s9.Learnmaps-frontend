@@ -6,7 +6,7 @@ type NodeData = {
   color?: string;
   checked?: boolean;
   onChange?: (d: any) => void;
-};
+}
 
 export const CustomNode: React.FC<{ data: NodeData }> = ({ data }) => {
   return (
@@ -23,14 +23,14 @@ export const CustomNode: React.FC<{ data: NodeData }> = ({ data }) => {
             checked={!!data.checked}
             onChange={(e) => data.onChange?.({ ...data, checked: e.target.checked })}
           />
-          Completado
+          Completed
         </label>
       </div>
 
       <Handle type="target" position={Position.Top} id="top" style={{ background: "#555" }} />
       <Handle type="source" position={Position.Bottom} id="bottom" style={{ background: "#555" }} />
     </div>
-  );
-};
+  )
+}
 
 export const nodeTypes = { custom: CustomNode }

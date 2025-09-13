@@ -37,19 +37,19 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClo
     } finally {
       setLoading(false)
     }
-  };
+  }
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crear nuevo learnmap</DialogTitle>
+          <DialogTitle>Crate new learnmap</DialogTitle>
         </DialogHeader>
         <LearnMapForm onSubmit={handleCreate} />
-        {loading && <p className="text-sm text-gray-500 mt-2">Creando...</p>}
+        {loading && <p className="text-sm text-gray-500 mt-2">Creating...</p>}
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
 
 export default CreateLearnmapDialog;

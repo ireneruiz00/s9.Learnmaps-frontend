@@ -8,5 +8,5 @@ export const Toolbar: React.FC<{ onAddNode: () => void; onUndo: () => void; onRe
       <Button onClick={onUndo} disabled={!canUndo}>↺ Undo</Button>
       <Button onClick={onRedo} disabled={!canRedo}>↻ Redo</Button>
     </div>
-  );
-};
+  )
+}

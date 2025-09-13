@@ -7,7 +7,7 @@ export const CreateLearnmapButton: React.FC = () => {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>+ Crear Learnmap</Button>
+      <Button onClick={() => setOpen(true)}>+ Create Learnmap</Button>
       <CreateLearnmapDialog open={open} onClose={() => setOpen(false)} />
     </>
   )
