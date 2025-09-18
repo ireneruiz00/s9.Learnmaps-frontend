@@ -1,24 +1,35 @@
-import { useState, useEffect } from "react";
-import { fetchLearnmap, updateLearnmap } from "../api/learnmapApi";
+import { useState, useEffect } from "react"
+import { getLearnmapById, updateLearnmap } from "../services/learnmapService"
 
 /**
- * Hook ligero para cargar y guardar roadmap (nodos/edges o tags según tu backend).
- * Lo pongo flexible: el backend que tienes actualmente usa `tags`, pero en futuras versiones puedes usar `nodes/edges`.
+ * Hook para cargar y guardar un Learnmap/Roadmap concreto.
  */
 export const useLearnmap = (id: string) => {
   const [learnmap, setLearnmap] = useState<any | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!id) return
     let mounted = true
-    setLoading(true)
-    fetchLearnmap(id)
-      .then((r) => {
-        if (mounted) setLearnmap(r)
-      })
-      .catch((e) => console.error(e))
-      .finally(() => mounted && setLoading(false))
+
+    const load = async () => {
+      setLoading(true)
+      try {
+        const data = await getLearnmapById(id)
+        if (mounted) {
+          setLearnmap(data)
+          setError(null)
+        }
+      } catch (err) {
+        console.error("Error fetching learnmap:", err)
+        if (mounted) setError("No se pudo cargar el learnmap")
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    }
+
+    load()
     return () => {
       mounted = false
     }
@@ -26,12 +37,22 @@ export const useLearnmap = (id: string) => {
 
   const save = async (patch: any) => {
     if (!id) throw new Error("No learnmap id")
-    // combinamos con lo que haya en memoria
-    const payload = { ...learnmap, ...patch, lastEditedAt: new Date() }
-    const updated = await updateLearnmap(id, payload)
-    setLearnmap(updated)
-    return updated
+
+    const payload = {
+      ...learnmap,
+      ...patch,
+      lastEditedAt: new Date().toISOString(),
+    }
+
+    try {
+      const updated = await updateLearnmap(id, payload)
+      setLearnmap(updated)
+      return updated
+    } catch (err) {
+      console.error("Error saving learnmap:", err)
+      throw err
+    }
   }
 
-  return { learnmap, setLearnmap, loading, save }
+  return { learnmap, setLearnmap, loading, error, save }
 }

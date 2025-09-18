@@ -52,6 +52,7 @@ function LearnMapForm({ onSubmit }: { onSubmit: (data: LearnmapFormValues) => vo
             {c.category}
           </option>
         ))}
+        <option>Tech</option>
       </Select>
 
       <Input

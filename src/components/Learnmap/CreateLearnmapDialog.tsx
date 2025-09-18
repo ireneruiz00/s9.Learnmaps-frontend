@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Dialog, DialogHeader, DialogTitle, DialogContent } from "../ui/Dialog";
 import LearnMapForm from "./LearnmapForm";
-import { createLearnmap } from "../../api/learnmapApi";
+import { createLearnmap } from "../../services/learnmapService";
+import type { LearnmapPayload } from "../../services/learnmapService";
 import { useNavigate } from "react-router-dom";
 import type { LearnmapFormValues } from "./LearnmapForm";
 
@@ -18,7 +19,7 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClo
     setLoading(true)
     try {
       // payload: tags empty (canvas will be created later)
-      const payload = {
+      const payload: LearnmapPayload = {
         title: values.title,
         category: values.category,
         description: values.description || "",
@@ -43,7 +44,7 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClo
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crate new learnmap</DialogTitle>
+          <DialogTitle>Create new learnmap</DialogTitle>
         </DialogHeader>
         <LearnMapForm onSubmit={handleCreate} />
         {loading && <p className="text-sm text-gray-500 mt-2">Creating...</p>}
@@ -52,4 +53,4 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClo
   )
 }
 
-export default CreateLearnmapDialog;
+export default CreateLearnmapDialog

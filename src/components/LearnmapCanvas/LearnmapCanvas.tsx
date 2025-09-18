@@ -2,7 +2,6 @@ import React, { useCallback, useEffect } from "react";
 import {ReactFlow, addEdge, Background, Controls, MiniMap, useNodesState, useEdgesState, ReactFlowProvider} from "@xyflow/react";
 import type { Node, Edge, Connection } from "@xyflow/react";
 import "@xyflow/react/dist/style.css"; 
-
 import { nodeTypes } from "./NodeTypes";
 import { Toolbar } from "./Toolbar";
 import { useLearnmap } from "../../hooks/useLearnmap";
@@ -106,11 +105,11 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         <Background />
       </ReactFlow>
     </div>
-  );
-};
+  )
+}
 
 export const LearnmapCanvas: React.FC<Props> = ({ learnmapId }) => (
   <ReactFlowProvider>
     <LearnmapCanvasInner learnmapId={learnmapId} />
   </ReactFlowProvider>
-);
+)
