@@ -17,14 +17,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onIdTokenChanged(auth, async (firebaseUser) => {
-  console.log("Firebase user:", firebaseUser)
-  setUser(firebaseUser)
+    console.log("Firebase user:", firebaseUser)
+    setUser(firebaseUser)
 
-  if (!firebaseUser) {
-    setProfile(null)
-    setLoading(false)
-    return
-  }
+    if (!firebaseUser) {
+      setProfile(null)
+      setLoading(false)
+      return
+    }
 
   try {
         //Actualiza el token en apiClient
@@ -32,12 +32,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.log("Token enviado al backend:", token.slice(0,20) + "...")
 
         apiClient.defaults.headers.common["Authorization"] = `Bearer ${token}`
-
+        
+        //delay para asegurar que el token se setea
+        await new Promise(resolve => setTimeout(resolve, 100))
         // Pide el perfil al backend
         const res = await apiClient.get("/user/me")
         setProfile(res.data)
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching profile:", err)
+        console.error("Error details:", err.response?.data)
         setProfile(null)
       } finally {
         setLoading(false)

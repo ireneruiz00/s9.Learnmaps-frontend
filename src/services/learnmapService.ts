@@ -1,4 +1,5 @@
 import { apiClient } from "./apiClient"
+import { auth } from "../firebase"
 
 export interface LearnmapPayload {
   title: string
@@ -13,7 +14,10 @@ export interface LearnmapPayload {
 export const createLearnmap = (payload: LearnmapPayload) =>
   apiClient.post("/roadmaps", payload).then((r) => r.data)
 
-export const updateLearnmap = (id: string, payload: Partial<LearnmapPayload>) =>
+export const patchLearnmap = (id: string, payload: any) =>
+  apiClient.patch(`/roadmaps/${id}`, payload).then((r) => r.data)
+
+export const updateLearnmap = (id: string, payload: any) =>
   apiClient.put(`/roadmaps/${id}`, payload).then((r) => r.data)
 
 export const deleteLearnmap = (id: string) =>
@@ -24,7 +28,7 @@ export const getLearnmapById = (id: string) =>
 
 // Extensiones
 export const getMyLearnmaps = () =>
-  apiClient.get("/roadmaps/me").then((r) => r.data)
+  apiClient.get("/roadmaps/my").then((r) => r.data)
 
 export const getPublicLearnmaps = () =>
   apiClient.get("/roadmaps/public").then((r) => r.data)

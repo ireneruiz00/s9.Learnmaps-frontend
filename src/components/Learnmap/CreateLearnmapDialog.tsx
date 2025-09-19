@@ -31,7 +31,7 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClo
       const learnmap = await createLearnmap(payload)
       onClose()
       // redirige al canvas (usa id devuelto)
-      navigate(`/roadmaps/${learnmap._id}`)
+      navigate(`/learnmap/${learnmap._id}`)
     } catch (err) {
       console.error(err)
       alert("Error creando learnmap")

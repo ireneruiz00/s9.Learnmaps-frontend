@@ -8,37 +8,64 @@ export type LearnmapFormValues = {
   title: string;
   category: string; //category ID
   description?: string;
-  visibility: "public" | "private";
   tags: string[];
+  visibility: "public" | "private";
 }
 
 //popup
 function LearnMapForm({ onSubmit }: { onSubmit: (data: LearnmapFormValues) => void }) {
-  const { register, handleSubmit, setValue } = useForm<LearnmapFormValues>({
-    defaultValues: {
-      visibility: "private",
-    },
-  })
   const [categories, setCategories] = useState<{ _id: string; category: string }[]>([])
   const [tagInput, setTagInput] = useState("")
-  const [tags, setTags] = useState<string[]>([])
+  const { register, handleSubmit, setValue, watch, trigger, formState: { errors } } = useForm<LearnmapFormValues>({
+    defaultValues: {
+      visibility: "private",
+      tags: [], // añadimos tags al estado inicial
+    },
+  })
 
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/categories`)
-      .then((res) => res.json())
-      .then((data) => setCategories(data))
-  }, [])
+  const tags = watch("tags") // siempre obtiene los tags actuales del form
 
   const handleAddTag = () => {
     if (tagInput && !tags.includes(tagInput)) {
-      setTags([...tags, tagInput])
-      setValue("tags", [...tags, tagInput])
+      const newTags = [...tags, tagInput]
+      setValue("tags", newTags)
+      trigger("tags") // asegura que react-hook-form actualice la validación
       setTagInput("")
     }
   }
 
+  useEffect(() => {
+    console.log("Fetching categories from:", `${import.meta.env.VITE_API_URL}/api/categories`)
+    fetch(`${import.meta.env.VITE_API_URL}/api/categories`)
+      .then((res) => {
+      console.log("Categories response:", res.status)
+      return res.json()
+    })
+    .then((data) => {
+      console.log("Categories data:", data)
+      setCategories(data)
+    })
+      .catch(err => console.error("Error fetching categories:", err))
+  }, [])
+
+  const onFormSubmit = (data: LearnmapFormValues) => {
+    console.log("Form submitted with data:", data)
+    onSubmit(data)
+  }
+
+  const handleFormError = (errors: any) => {
+    console.error("Form validation errors:", errors)
+  }
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onFormSubmit, handleFormError)} className="space-y-4">
+      {/* Muestra errores de validación */}
+      {Object.keys(errors).length > 0 && (
+        <div className="text-red-500 text-sm">
+          {errors.title && <p>Title is required</p>}
+          {errors.category && <p>Category is required</p>}
+        </div>
+      )}
       <Input
         label="Title"
         {...register("title", { required: true })}
@@ -52,7 +79,6 @@ function LearnMapForm({ onSubmit }: { onSubmit: (data: LearnmapFormValues) => vo
             {c.category}
           </option>
         ))}
-        <option>Tech</option>
       </Select>
 
       <Input

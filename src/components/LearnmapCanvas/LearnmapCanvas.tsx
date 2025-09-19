@@ -1,102 +1,116 @@
-import React, { useCallback, useEffect } from "react";
-import {ReactFlow, addEdge, Background, Controls, MiniMap, useNodesState, useEdgesState, ReactFlowProvider} from "@xyflow/react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
+import { ReactFlow, addEdge, Background, Controls, MiniMap, useNodesState, useEdgesState, ReactFlowProvider,} from "@xyflow/react";
 import type { Node, Edge, Connection } from "@xyflow/react";
-import "@xyflow/react/dist/style.css"; 
+import "@xyflow/react/dist/style.css";
 import { nodeTypes } from "./NodeTypes";
-import { Toolbar } from "./Toolbar";
 import { useLearnmap } from "../../hooks/useLearnmap";
-import { useUndoRedo } from "../../hooks/useUndoRedo";
 import debounce from "lodash.debounce";
 
 type Props = { learnmapId: string }
 
 export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
-  const { learnmap, loading, save } = useLearnmap(learnmapId)
+  const { learnmap, loading, patch } = useLearnmap(learnmapId);
 
-  const initialNodes = (learnmap?.nodes || []).map((n: any) => ({ ...n }))
-  const initialEdges = (learnmap?.edges || []).map((e: any) => ({ ...e }))
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+  // Guardamos un snapshot para comparar cambios
+  const lastNodes = useRef<Node[]>([]);
+  const lastEdges = useRef<Edge[]>([]);
 
-  const { present, set: setHistory, undo, redo, canUndo, canRedo, reset } = useUndoRedo({ nodes, edges })
+  // Inicializar nodes y edges
+  useEffect(() => {
+    if (!learnmap || isInitialized) return;
+
+    setNodes((learnmap.nodes || []).map((n: any) => ({ ...n })));
+    setEdges((learnmap.edges || []).map((e: any) => ({ ...e })));
+
+    lastNodes.current = learnmap.nodes || [];
+    lastEdges.current = learnmap.edges || [];
+
+    setIsInitialized(true);
+  }, [learnmap, isInitialized, setNodes, setEdges]);
 
   useEffect(() => {
-    if (!learnmap) return;
-    const ns = (learnmap.nodes || []).map((n: any) => ({ ...n }))
-    const es = (learnmap.edges || []).map((e: any) => ({ ...e }))
-    setNodes(ns)
-    setEdges(es)
-    reset({ nodes: ns, edges: es })
-  }, [learnmap?.lastEditedAt, learnmap?._id])
-
-  useEffect(() => {
-    if (!present) return;
-    setNodes(present.nodes || [])
-    setEdges(present.edges || [])
-  }, [present]);
-
-  useEffect(() => {
-    setHistory({ nodes, edges })
-  }, [nodes, edges])
+    setIsInitialized(false);
+  }, [learnmapId]);
 
   const doSave = useCallback(
     debounce(async (ns: Node[], es: Edge[]) => {
+      if (!learnmap || !isInitialized) return;
+
+      const nodesChanged = JSON.stringify(ns) !== JSON.stringify(lastNodes.current);
+      const edgesChanged = JSON.stringify(es) !== JSON.stringify(lastEdges.current);
+
+      if (!nodesChanged && !edgesChanged) return; // No ha cambiado nada
+
+      const cleanNodes = ns.map((n) => ({
+        id: n.id,
+        type: n.type ?? "default",
+        data: n.data ?? {},
+        position: {
+          x: n.position?.x ?? 0,
+          y: n.position?.y ?? 0,
+        },
+      }));
+
+      const cleanEdges = es.map((e) => ({
+        id: e.id,
+        source: e.source,
+        target: e.target,
+        type: e.type ?? "default",
+        animated: e.animated ?? false,
+      }));
+
+      const payload = { nodes: cleanNodes, edges: cleanEdges }
+
+      console.log("🔄 PATCH body enviado:", payload);
+
       try {
-        const payload: any = {
-          nodes: ns.map((n) => ({ id: n.id, position: n.position, data: n.data })),
-          edges: es.map((e) => ({ id: e.id, source: e.source, target: e.target })),
-        }
-        await save(payload)
+        await patch(payload);
+        lastNodes.current = ns;
+        lastEdges.current = es;
       } catch (err) {
-        console.error("Error autosaving learnmap:", err);
+        console.error("Error autosaving:", err);
       }
-    }, 800),
-    [save]
-  )
+    }, 1000),
+    [patch, learnmap, isInitialized]
+  );
 
   useEffect(() => {
-    if (!learnmap) return;
+    if (!isInitialized) return;
     doSave(nodes, edges);
-  }, [nodes, edges, learnmap, doSave])
+  }, [nodes, edges, doSave, isInitialized]);
 
-  const onConnect = useCallback(
-    (params: Edge | Connection) => setEdges((eds) => addEdge(params as any, eds)),
-    [setEdges]
-  )
-
-  const handleAddNode = () => {
-    const id = `${Date.now()}`
+  const handleAddNode = useCallback(() => {
+    const id = `${Date.now()}`;
     const newNode: Node = {
       id,
       type: "custom",
       position: { x: 200, y: 200 },
-      data: {
-        label: "New node",
-        color: "#A0AEC0",
-        checked: false,
-        onChange: (newData: any) => {
-          setNodes((nds) =>
-            nds.map((n) => (n.id === id ? { ...n, data: { ...newData, onChange: n.data?.onChange } } : n))
-          )
-        },
-      },
-    }
-    setNodes((nds) => nds.concat(newNode))
-  }
+      data: { label: "New node", color: "#A0AEC0", checked: false },
+    };
+    setNodes((nds) => [...nds, newNode]);
+  }, [setNodes])
 
-  if (loading) return <div className="p-6">Loading learnmap...</div>
-  if (!learnmap) return <div className="p-6">Learnmap not found</div>
+  const onConnect = useCallback(
+    (params: Edge | Connection) => setEdges((eds) => addEdge(params, eds)),
+    [setEdges]
+  )
+
+  if (loading) return <div className="p-6">Loading learnmap...</div>;
+  if (!learnmap) return <div className="p-6">Learnmap not found</div>;
 
   return (
     <div className="w-full h-[80vh] relative">
-      <Toolbar onAddNode={handleAddNode} onUndo={undo} onRedo={redo} canUndo={canUndo} canRedo={canRedo} />
+      <button onClick={handleAddNode}>Add Node</button>
       <ReactFlow
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
+        onConnect={onConnect} 
         nodeTypes={nodeTypes}
         fitView
       >
@@ -105,8 +119,8 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         <Background />
       </ReactFlow>
     </div>
-  )
-}
+  );
+};
 
 export const LearnmapCanvas: React.FC<Props> = ({ learnmapId }) => (
   <ReactFlowProvider>
