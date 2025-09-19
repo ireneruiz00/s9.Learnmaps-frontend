@@ -40,7 +40,7 @@ export const UsersLearnmapsPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-3 gap-4">
           {learnmaps.map((r) => (
-            <LearnmapCard key={r._id} roadmap={r} />
+            <LearnmapCard key={r._id} learnmap={r} />
           ))}
         </div>
       )}

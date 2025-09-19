@@ -3,7 +3,7 @@ import { getLearnmapById, updateLearnmap, patchLearnmap } from "../services/lear
 import type { Learnmap } from "../types/learnmapType"
 
 /**
- * Hook para cargar y guardar un Learnmap/Roadmap concreto.
+ * Hook para cargar y guardar un Learnmap concreto.
  */
 export const useLearnmap = (id: string) => {
   const [learnmap, setLearnmap] = useState<Learnmap | null>(null)

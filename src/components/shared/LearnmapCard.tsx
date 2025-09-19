@@ -2,19 +2,19 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 type Props = {
-  roadmap: any
+  learnmap: any
 }
 
-export const LearnmapCard: React.FC<Props> = ({ roadmap }) => {
+export const LearnmapCard: React.FC<Props> = ({ learnmap }) => {
   const navigate = useNavigate()
 
   return (
     <div className="border rounded p-4 bg-white shadow">
-      <h3 className="font-semibold">{roadmap.title}</h3>
-      <p className="text-sm text-gray-600">{roadmap.description}</p>
+      <h3 className="font-semibold">{learnmap.title}</h3>
+      <p className="text-sm text-gray-600">{learnmap.description}</p>
       <div className="mt-3 flex justify-between items-center">
-        <span className="text-xs text-gray-500">{roadmap.visibility}</span>
-        <button className="text-blue-600 text-sm" onClick={() => navigate(`/roadmaps/${roadmap._id}`)}>
+        <span className="text-xs text-gray-500">{learnmap.visibility}</span>
+        <button className="text-blue-600 text-sm" onClick={() => navigate(`/learnmap/${learnmap._id}`)}>
           Open
         </button>
       </div>
