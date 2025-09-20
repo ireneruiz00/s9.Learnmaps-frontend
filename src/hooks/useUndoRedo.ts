@@ -1,3 +1,4 @@
+// useUndoRedo.ts
 import { useState } from "react";
 
 export const useUndoRedo = <T,>(initial: T) => {
@@ -14,10 +15,21 @@ export const useUndoRedo = <T,>(initial: T) => {
   }
 
   const undo = () => {
-    if (index > 0) setIndex(index - 1)
+    if (index > 0) {
+      const newIndex = index - 1;
+      setIndex(newIndex);
+      return history[newIndex]; // Devolver el estado anterior
+    }
+    return null;
   }
+
   const redo = () => {
-    if (index < history.length - 1) setIndex(index + 1)
+    if (index < history.length - 1) {
+      const newIndex = index + 1;
+      setIndex(newIndex);
+      return history[newIndex]; // Devolver el siguiente estado
+    }
+    return null;
   }
 
   const reset = (value: T) => {
@@ -25,5 +37,13 @@ export const useUndoRedo = <T,>(initial: T) => {
     setIndex(0)
   }
 
-  return { present, set, undo, redo, reset, canUndo: index > 0, canRedo: index < history.length - 1 }
+  return { 
+    present, 
+    set, 
+    undo, 
+    redo, 
+    reset, 
+    canUndo: index > 0, 
+    canRedo: index < history.length - 1 
+  }
 }

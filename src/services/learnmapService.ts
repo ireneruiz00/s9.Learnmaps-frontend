@@ -1,5 +1,4 @@
 import { apiClient } from "./apiClient"
-import { auth } from "../firebase"
 
 export interface LearnmapPayload {
   title: string
