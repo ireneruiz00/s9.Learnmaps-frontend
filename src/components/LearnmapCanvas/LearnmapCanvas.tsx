@@ -22,15 +22,14 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isUndoRedoOperation, setIsUndoRedoOperation] = useState(false);
 
+  const { present, set: setHistory, undo, redo, canUndo, canRedo, reset, finishApply, isApplying } = useUndoRedo<{nodes: Node[], edges: Edge[]}>({ 
+    nodes: [], 
+    edges: [] 
+  })
+
   // Referencias para el estado inicial
   const initialNodesRef = useRef<Node[]>([]);
   const initialEdgesRef = useRef<Edge[]>([]);
-
-  // Undo/Redo functionality
-  const { present, set: setHistory, undo, redo, canUndo, canRedo, reset } = useUndoRedo<{nodes: Node[], edges: Edge[]}>({ 
-    nodes: [], 
-    edges: [] 
-  });
 
   // Inicializar nodes y edges UNA SOLA VEZ
   useEffect(() => {
@@ -68,12 +67,7 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
 
   // Detectar cambios comparando con estado inicial - SIN ACTUALIZAR HISTORIAL AUTOMÁTICAMENTE
   useEffect(() => {
-    if (!isInitialized || isUndoRedoOperation) {
-      if (isUndoRedoOperation) {
-        setIsUndoRedoOperation(false);
-      }
-      return;
-    }
+    if (!isInitialized) return;
     
     const currentNodesJson = JSON.stringify(nodes.map(n => ({
       id: n.id,
@@ -94,43 +88,34 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     
     const hasChanges = currentNodesJson !== initialNodesJson || currentEdgesJson !== initialEdgesJson;
     setHasUnsavedChanges(hasChanges);
-  }, [nodes, edges, isInitialized, isUndoRedoOperation]);
+  }, [nodes, edges, isInitialized])
 
   // Actualizar historial solo cuando el usuario hace cambios (no automáticamente)
   const saveToHistory = useCallback(() => {
-    if (isInitialized && !isUndoRedoOperation) {
-      setHistory({ nodes, edges });
-    }
-  }, [nodes, edges, isInitialized, isUndoRedoOperation, setHistory]);
+  if (isInitialized && !isApplying) {
+    setHistory({ nodes, edges });
+  }
+}, [nodes, edges, isInitialized, isApplying, setHistory]);
 
-  // Handle undo/redo con el present actual
+  // Handle undo/redo
+  
   const handleUndo = useCallback(() => {
-    if (canUndo) {
-      setIsUndoRedoOperation(true);
-      undo();
-      // Usar present en el siguiente render
-      setTimeout(() => {
-        if (present) {
-          setNodes(present.nodes);
-          setEdges(present.edges);
-        }
-      }, 0);
+    const prev = undo();
+    if (prev) {
+      setNodes(prev.nodes);
+      setEdges(prev.edges);
+      setTimeout(finishApply, 0); // 👈 resetea la flag
     }
-  }, [canUndo, undo, present, setNodes, setEdges]);
+  }, [undo, finishApply]);
 
   const handleRedo = useCallback(() => {
-    if (canRedo) {
-      setIsUndoRedoOperation(true);
-      redo();
-      // Usar present en el siguiente render
-      setTimeout(() => {
-        if (present) {
-          setNodes(present.nodes);
-          setEdges(present.edges);
-        }
-      }, 0);
+    const next = redo()
+    if (next) {
+      setNodes(next.nodes)
+      setEdges(next.edges)
+      setTimeout(finishApply, 0) // 👈 resetea la flag
     }
-  }, [canRedo, redo, present, setNodes, setEdges]);
+  }, [redo, finishApply]);
 
   // Guardado manual
   const handleSave = useCallback(async () => {
