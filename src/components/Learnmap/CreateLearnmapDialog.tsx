@@ -24,7 +24,7 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClo
         category: values.category,
         description: values.description || "",
         visibility: values.visibility,
-        tags: [], // tu schema actual; backend acepta tags (vacío)
+        tags: values.tags || [], // tu schema actual; backend acepta tags (vacío)
         status: "active",
       }
 

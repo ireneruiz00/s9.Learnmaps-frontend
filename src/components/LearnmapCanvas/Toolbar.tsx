@@ -21,7 +21,7 @@ export const Toolbar: React.FC<{
   hasUnsavedChanges 
 }) => {
   return (
-    <div className="absolute top-4 left-4 z-20 flex gap-2 bg-white p-2 rounded shadow">
+    <div className="absolute top-4 left-4 z-20 flex flex-col gap-2 bg-white p-2 rounded shadow">
       <Button onClick={onAddNode}>+ Nodo</Button>
       <Button onClick={onUndo} disabled={!canUndo}>↺ Undo</Button>
       <Button onClick={onRedo} disabled={!canRedo}>↻ Redo</Button>

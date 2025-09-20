@@ -11,7 +11,11 @@ export interface LearnmapPayload {
 
 // CRUD básicos
 export const createLearnmap = (payload: LearnmapPayload) =>
-  apiClient.post("/learnmap", payload).then((r) => r.data)
+  apiClient.post("/learnmap", {
+    ...payload,
+    status: "active"           
+  }).then((r) => r.data)
+    
 
 export const patchLearnmap = (id: string, payload: any) =>
   apiClient.patch(`/learnmap/${id}`, payload).then((r) => r.data)
