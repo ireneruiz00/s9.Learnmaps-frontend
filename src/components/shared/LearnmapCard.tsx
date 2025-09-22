@@ -41,46 +41,127 @@ export const LearnmapCard: React.FC<Props> = ({ learnmap, onUpdate, onDelete }) 
     }
   };
 
+  const toggleCompleted = async () => {
+    try {
+      const newStatus = learnmap.status === "completed" ? "active" : "completed";
+      const updated = await updateLearnmap(learnmap._id, { ...learnmap, status: newStatus });
+      onUpdate?.(updated);
+    } catch (err) {
+      console.error(err);
+      alert("Error updating status");
+    }
+  };
+
   return (
     <>
       <div
-        className="border rounded p-4 bg-white shadow cursor-pointer hover:shadow-md transition"
+        className={`rounded-2xl shadow-md hover:shadow-lg transition-all p-5 cursor-pointer border 
+          ${learnmap.status === "completed" 
+            ? "bg-[#034C53]/70 text-white border-transparent" 
+            : "bg-white border-gray-100"} 
+          flex flex-col justify-between h-full`}
         onDoubleClick={() => navigate(`/learnmap/${learnmap._id}`)}
       >
-        <h3 className="font-semibold">{learnmap.title}</h3>
-        <p className="text-sm text-gray-600">{learnmap.description}</p>
-        <div className="mt-1 text-sm text-gray-600">
-          Category: {learnmap.category?.category || "Unknown"}
-        </div>
-        <div className="mt-2 flex justify-between items-center text-xs text-gray-500">
-          <span>Visibility: {learnmap.visibility}</span>
-          <span>Status: {learnmap.status}</span>
+        {/* Content wrapper */}
+        <div>
+          {/* Header */}
+          <div className="flex justify-between items-start">
+            <div>
+              <h3
+                className={`font-semibold text-lg ${
+                  learnmap.status === "completed" ? "line-through text-white/80" : "text-gray-800"
+                }`}
+              >
+                {learnmap.title}
+              </h3>
+              <p
+                className={`text-sm mt-1 ${
+                  learnmap.status === "completed" ? "text-white/70" : "text-gray-500"
+                }`}
+              >
+                {learnmap.description}
+              </p>
+            </div>
+            <span
+              className={`text-xs px-2 py-1 rounded-full ${
+                learnmap.status === "completed"
+                  ? "bg-white/20 text-white"
+                  : "bg-gray-100 text-gray-700"
+              }`}
+            >
+              {learnmap.category?.category || "Uncategorized"}
+            </span>
+          </div>
+
+          {/* Tags */}
+          {learnmap.tags?.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {learnmap.tags.map((tag: string, i: number) => (
+                <span
+                  key={i}
+                  className={`text-xs px-2 py-1 rounded-full ${
+                    learnmap.status === "completed"
+                      ? "bg-white/20 text-white"
+                      : "bg-[#034C53]/10 text-[#034C53]"
+                  }`}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Status & Visibility */}
+          <div
+            className={`mt-4 text-xs ${
+              learnmap.status === "completed" ? "text-white/70" : "text-gray-500"
+            }`}
+          >
+            Visibility: <span className="font-medium">{learnmap.visibility}</span>
+          </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-2">
-          {learnmap.tags?.map((tag: string, i: number) => (
-            <span
-              key={i}
-              className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full"
+        {/* Actions al fondo */}
+        <div className="mt-5 flex justify-between items-center">
+          <label className="flex items-center gap-2 text-xs cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={learnmap.status === "completed"}
+              onChange={toggleCompleted}
+              onClick={(e) => e.stopPropagation()}
+              className="w-4 h-4"
+            />
+            {learnmap.status === "completed" ? "Completed" : "Active"}
+          </label>
+
+          <div className="flex gap-4">
+            <button
+              className={`text-sm font-medium ${
+                learnmap.status === "completed"
+                  ? "text-white hover:text-white/80"
+                  : "text-[#034C53] hover:text-[#034C53]/70"
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setEditOpen(true);
+              }}
             >
-              {tag}
-            </span>
-          ))}
-        </div>
-        
-        <div className="mt-3 flex justify-end">
-          <button
-            className="text-blue-600 text-sm"
-            onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
-          >
-            Edit
-          </button>
-          <button
-            className="text-red-600 text-sm pl-3"
-            onClick={(e) => { e.stopPropagation(); handleDelete(); }}
-          >
-            Delete
-          </button>
+              Edit
+            </button>
+            <button
+              className={`text-sm font-medium ${
+                learnmap.status === "completed"
+                  ? "text-red-800 hover:text-red-800/50"
+                  : "text-red-800/80 hover:text-red-800/50"
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDelete();
+              }}
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </div>
 
@@ -101,10 +182,7 @@ export const LearnmapCard: React.FC<Props> = ({ learnmap, onUpdate, onDelete }) 
           />
 
           <div className="mt-4 flex justify-end gap-2">
-            <button
-              className="text-red-600 text-sm"
-              onClick={handleDelete}
-            >
+            <button className="text-red-800 text-sm" onClick={handleDelete}>
               Delete
             </button>
             <button
@@ -119,3 +197,4 @@ export const LearnmapCard: React.FC<Props> = ({ learnmap, onUpdate, onDelete }) 
     </>
   );
 };
+

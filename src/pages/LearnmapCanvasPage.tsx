@@ -17,7 +17,7 @@ export const LearnmapCanvasPage: React.FC = () => {
   if (!id) return <div>Id not provided</div>
   return (
     <>
-      <NavLink to="/your-learnmaps" className="text-blue-600 m-5 inline-block">
+      <NavLink to="/your-learnmaps" className="text-[#034C53] hover:text-[#034C53]/70 m-5 inline-block">
       &larr; Back to your learnmaps
       </NavLink>
       <div className="p-2">

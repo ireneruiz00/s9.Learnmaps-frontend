@@ -1,8 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
 import NavbarLinks from "./NavbarLinks";
-import hamburger from "../../assets/hamburger-icon.svg";
-import logoIcon from "../../assets/logo.svg"; // <-- use your logo svg/png instead
 import { CreateLearnmapButton } from "../Learnmap/CreateLearnmapButton";
 import AuthButton from "../../auth/AuthButton";
 

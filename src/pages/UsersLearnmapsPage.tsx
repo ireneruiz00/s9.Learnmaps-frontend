@@ -128,16 +128,37 @@ export const UsersLearnmapsPage: React.FC = () => {
       {loading ? (
         <p>Loading...</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredLearnmaps.map((r) => (
-            <LearnmapCard 
-              key={r._id} 
-              learnmap={r}
-              onUpdate={handleUpdate}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
+        <>
+          {/* Active */}
+          <h2 className="text-xl font-semibold mb-3">Active Learnmaps</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+            {filteredLearnmaps
+              .filter((lm) => lm.status !== "completed")
+              .map((r) => (
+                <LearnmapCard
+                  key={r._id}
+                  learnmap={r}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                />
+              ))}
+          </div>
+
+          {/* Completed */}
+          <h2 className="text-xl font-semibold mb-3">Completed Learnmaps</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {filteredLearnmaps
+              .filter((lm) => lm.status === "completed")
+              .map((r) => (
+                <LearnmapCard
+                  key={r._id}
+                  learnmap={r}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                />
+              ))}
+          </div>
+        </>
       )}
     </div>
   )
