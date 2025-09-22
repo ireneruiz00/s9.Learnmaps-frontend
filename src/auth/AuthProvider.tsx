@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react"
-import { onAuthStateChanged } from "firebase/auth"
+import { onAuthStateChanged, onIdTokenChanged } from "firebase/auth"
 import type { User } from "firebase/auth"
 import type { AuthContextType, UserProfile } from "./authTypes"
 import { auth } from "../firebase"
-
+import { apiClient } from "../services/apiClient"
 
 const AuthContext = createContext<AuthContextType>({
   user: undefined,
@@ -16,35 +16,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null)
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-  console.log("Firebase user:", firebaseUser)
-  setUser(firebaseUser)
-  setLoading(false)
-  if (!firebaseUser) {
-    setProfile(null)
-    setLoading(false)
-    return
-  }
+    const unsubscribe = onIdTokenChanged(auth, async (firebaseUser) => {
+    console.log("Firebase user:", firebaseUser)
+    setUser(firebaseUser)
+
+    if (!firebaseUser) {
+      setProfile(null)
+      setLoading(false)
+      return
+    }
 
   try {
-    const token = await firebaseUser.getIdToken()
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/user/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+        //Actualiza el token en apiClient
+        const token = await firebaseUser.getIdToken()
+        console.log("Token enviado al backend:", token.slice(0,20) + "...")
 
-    if (res.ok) {
-      const data = await res.json()
-      setProfile(data)
-    } else {
-      setProfile(null)
-    }
-  } catch (err) {
-    console.error(err)
-    setProfile(null)
-  } finally {
-    setLoading(false)
-  }
-})
+        apiClient.defaults.headers.common["Authorization"] = `Bearer ${token}`
+        
+        //delay para asegurar que el token se setea
+        await new Promise(resolve => setTimeout(resolve, 100))
+        // Pide el perfil al backend
+        const res = await apiClient.get("/user/me")
+        setProfile(res.data)
+      } catch (err: any) {
+        console.error("Error fetching profile:", err)
+        console.error("Error details:", err.response?.data)
+        setProfile(null)
+      } finally {
+        setLoading(false)
+      }
+    })
     return unsubscribe
   }, [])
 

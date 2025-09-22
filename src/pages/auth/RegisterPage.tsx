@@ -4,6 +4,7 @@ import { useRedirectPath } from "../../auth/useRedirectPath"
 import { signup } from "../../auth/authServices"
 import { updateProfile } from "firebase/auth"
 import AuthForm from "../../auth/AuthForm"
+import { API_URL } from "../../config"
 
 function RegisterPage() {
   const [email, setEmail] = useState("")
@@ -21,12 +22,25 @@ function RegisterPage() {
       const user = userCredential.user
     console.log("Registering with:", email, password)
 
+    await fetch(`${API_URL}/user`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${await user.getIdToken()}`
+      },
+      body: JSON.stringify({
+        firebaseUID: user.uid,
+        firstName,
+        lastName,
+        photoUrl
+      })
+    })
       await updateProfile(user, {
       displayName: `${firstName} ${lastName}`,
       photoURL: photoUrl || undefined
       })
 
-      await fetch(`${import.meta.env.VITE_API_URL}/api/user/me`, {
+      await fetch(`${API_URL}/user/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

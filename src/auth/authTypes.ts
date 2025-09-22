@@ -5,7 +5,7 @@ export type UserProfile = {
   username: string;
   bio: string;
   photoUrl?: string;
-  savedRoadmaps: string[];
+  savedLearnmaps: string[];
 };
 
 export type AuthContextType = {
