@@ -18,11 +18,11 @@ export const Dialog: React.FC<Props> = ({ open, onOpenChange, children }) => {
 }
 
 export const DialogHeader: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <div className="mb-3">{children}</div>
+  <div className="mb-4">{children}</div>
 )
 
 export const DialogTitle: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <h3 className="text-lg font-semibold">{children}</h3>
+  <h3 className="text-xl font-bold text-[#034C53]">{children}</h3>
 )
 
 export const DialogContent: React.FC<{ children?: React.ReactNode }> = ({ children }) => (

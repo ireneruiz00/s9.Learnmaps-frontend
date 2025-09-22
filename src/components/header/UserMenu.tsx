@@ -12,33 +12,36 @@ function UserMenu() {
 
   return (
     <div className="relative flex items-center gap-2">
-      <span className="text-[#034C53]">Hi, {user?.displayName || "Guest"}</span>
+      <span className="text-[#034C53] sm:text-lg sm:mr-2 text-sm mr-0">Hi, {user?.displayName || "Guest"}</span>
       <button
         onClick={toggleDropdown}
-        className="w-10 h-10 rounded-full border border-[#034C53] flex items-center justify-center bg-[#EB9B8F] text-[#034C53] font-bold"
+        className="flex items-center gap-1 focus:outline-none"
       >
-        {user?.photoURL ? (
-          <img
-            src={user.photoURL}
-            alt="user avatar"
-            className="w-full h-full rounded-full object-cover"
-          />
-        ) : (
-          userInitial
-        )}
+        <span className="w-10 h-10 rounded-full border border-[#034C53] flex items-center justify-center bg-[#034C53] text-white font-bold">
+          {user?.photoURL ? (
+            <img
+              src={user.photoURL}
+              alt="user avatar"
+              className="w-full h-full rounded-full object-cover"
+            />
+          ) : (
+            userInitial
+          )}
+        </span>
+        <img src={chevronClose} alt="dropdown" className={`w-4 h-4 ${dropdownOpen ? "rotate-180" : ""}`} />
       </button>
-      <img src={chevronClose} alt="dropdown" className={`w-4 h-4 ${dropdownOpen ? "rotate-180" : ""}`} />
+      
 
       {/* Dropdown */}
       {dropdownOpen && (
-        <div className="absolute right-0 top-12 w-40 bg-white border border-[#EB9B8F] rounded shadow-md flex flex-col">
-          <button className="px-4 py-2 text-left hover:bg-[#EB9B8F]/20">
+        <div className="absolute right-0 top-12 w-40 bg-white border border-[#034C53] rounded shadow-md flex flex-col">
+          <button className="px-4 py-2 text-[#034C53] hover:bg-[#034C53]/10 border-b border-[#034C53]/10">
             Profile
           </button>
-          <button className="px-4 py-2 text-left hover:bg-[#EB9B8F]/20">
+          <button className="px-4 py-2 text-[#034C53] hover:bg-[#034C53]/10 border-b border-[#034C53]/10">
             Calendar
           </button>
-          <button className="px-4 py-2 text-left hover:bg-[#EB9B8F]/20">
+          <button className="px-4 py-2 text-left">
             <AuthButton/>
           </button>
 
