@@ -7,50 +7,56 @@ import { useNavigate } from "react-router-dom";
 import type { LearnmapFormValues } from "./LearnmapForm";
 
 interface CreateLearnmapDialogProps {
-  open: boolean
-  onClose: () => void
+  open: boolean;
+  onClose: () => void;
 }
 
-const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ open, onClose }) => {
-  const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
+const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({ 
+  open, 
+  onClose 
+}) => {
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleCreate = async (values: LearnmapFormValues) => {
-    setLoading(true)
+    setLoading(true);
     try {
-      // payload: tags empty (canvas will be created later)
       const payload: LearnmapPayload = {
         title: values.title,
         category: values.category,
         description: values.description || "",
         visibility: values.visibility,
-        tags: values.tags || [], // tu schema actual; backend acepta tags (vacío)
+        tags: values.tags || [],
         status: "active",
-      }
+      };
 
-      const learnmap = await createLearnmap(payload)
-      onClose()
-      // redirige al canvas (usa id devuelto)
-      navigate(`/learnmap/${learnmap._id}`)
+      const learnmap = await createLearnmap(payload);
+      onClose();
+      navigate(`/learnmap/${learnmap._id}`);
     } catch (err) {
-      console.error(err)
-      alert("Error creando learnmap")
+      console.error(err);
+      // You could use a toast notification instead of alert
+      alert("Error creating learnmap");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
+        <div className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create new learnmap</DialogTitle>
+          <DialogTitle>Create New Learnmap</DialogTitle>
         </DialogHeader>
-        <LearnMapForm onSubmit={handleCreate} />
-        {loading && <p className="text-sm text-gray-500 mt-2">Creating...</p>}
+        <LearnMapForm 
+          onSubmit={handleCreate} 
+          submitLabel={loading ? "Creating..." : "Create"}
+        />
+      </div>
       </DialogContent>
     </Dialog>
-  )
-}
+  );
+};
 
-export default CreateLearnmapDialog
+export default CreateLearnmapDialog;
