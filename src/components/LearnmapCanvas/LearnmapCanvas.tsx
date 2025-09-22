@@ -7,7 +7,6 @@ import { Toolbar } from "./Toolbar";
 import { NodeEditor } from "./NodeEditor";
 import { useLearnmap } from "../../hooks/useLearnmap";
 import { useUndoRedo } from "../../hooks/useUndoRedo";
-import debounce from "lodash.debounce";
 
 type Props = { learnmapId: string }
 
@@ -20,9 +19,9 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [isUndoRedoOperation, setIsUndoRedoOperation] = useState(false);
+  //const [isUndoRedoOperation, setIsUndoRedoOperation] = useState(false);
 
-  const { present, set: setHistory, undo, redo, canUndo, canRedo, reset, finishApply, isApplying } = useUndoRedo<{nodes: Node[], edges: Edge[]}>({ 
+  const { set: setHistory, undo, redo, canUndo, canRedo, reset, finishApply, isApplying } = useUndoRedo<{nodes: Node[], edges: Edge[]}>({ 
     nodes: [], 
     edges: [] 
   })

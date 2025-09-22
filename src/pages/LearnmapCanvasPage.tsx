@@ -7,7 +7,7 @@ import { useLearnmap } from "../hooks/useLearnmap";
 export const LearnmapCanvasPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const { user } = useAuth()
-  const { learnmap, loading } = useLearnmap(id || ""); // Usar el hook para obtener datos
+  const { learnmap } = useLearnmap(id || ""); // Usar el hook para obtener datos
 
 
   if (user === undefined) {

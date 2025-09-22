@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select"
@@ -12,101 +12,92 @@ export type LearnmapFormValues = {
   visibility: "public" | "private";
 }
 
-//popup
-function LearnMapForm({ onSubmit }: { onSubmit: (data: LearnmapFormValues) => void }) {
-  const [categories, setCategories] = useState<{ _id: string; category: string }[]>([])
-  const [tagInput, setTagInput] = useState("")
-  const { register, handleSubmit, setValue, watch, trigger, formState: { errors } } = useForm<LearnmapFormValues>({
-    defaultValues: {
-      visibility: "private",
-      tags: [], // añadimos tags al estado inicial
-    },
-  })
+interface LearnMapFormProps {
+  onSubmit: (data: LearnmapFormValues) => void;
+  defaultValues?: LearnmapFormValues; // <-- para edición
+  submitLabel?: string; // "Create" o "Save"
+}
 
-  const tags = watch("tags") // siempre obtiene los tags actuales del form
+function LearnMapForm({ onSubmit, defaultValues, submitLabel = "Create" }: LearnMapFormProps) {
+  const [categories, setCategories] = useState<{ _id: string; category: string }[]>([]);
+  const [tagInput, setTagInput] = useState("");
+  
+  const { register, handleSubmit, setValue, watch, trigger, formState: { errors }, control } =
+    useForm<LearnmapFormValues>({
+      defaultValues: defaultValues || { visibility: "private", tags: [] }
+    });
+
+  const tags = watch("tags");
+
+  useEffect(() => {
+    if (defaultValues) {
+      setValue("title", defaultValues.title);
+      setValue("description", defaultValues.description || "");
+      setValue("category", defaultValues.category);
+      setValue("visibility", defaultValues.visibility);
+      setValue("tags", defaultValues.tags || []);
+    }
+  }, [defaultValues, setValue]);
+
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL}/api/categories`)
+      .then(res => res.json())
+      .then(data => setCategories(data))
+      .catch(err => console.error("Error fetching categories:", err));
+  }, []);
 
   const handleAddTag = () => {
     if (tagInput && !tags.includes(tagInput)) {
-      const newTags = [...tags, tagInput]
-      setValue("tags", newTags)
-      trigger("tags") // asegura que react-hook-form actualice la validación
-      setTagInput("")
+      setValue("tags", [...tags, tagInput]);
+      trigger("tags");
+      setTagInput("");
     }
-  }
+  };
 
-  useEffect(() => {
-    console.log("Fetching categories from:", `${import.meta.env.VITE_API_URL}/api/categories`)
-    fetch(`${import.meta.env.VITE_API_URL}/api/categories`)
-      .then((res) => {
-      console.log("Categories response:", res.status)
-      return res.json()
-    })
-    .then((data) => {
-      console.log("Categories data:", data)
-      setCategories(data)
-    })
-      .catch(err => console.error("Error fetching categories:", err))
-  }, [])
+  const handleRemoveTag = (tag: string) => {
+    setValue("tags", tags.filter(t => t !== tag));
+    trigger("tags");
+  };
 
-  const onFormSubmit = (data: LearnmapFormValues) => {
-    console.log("Form submitted with data:", data)
-    onSubmit(data)
-  }
-
-  const handleFormError = (errors: any) => {
-    console.error("Form validation errors:", errors)
-  }
+  const onFormSubmit = (data: LearnmapFormValues) => onSubmit(data);
 
   return (
-    <form onSubmit={handleSubmit(onFormSubmit, handleFormError)} className="space-y-4">
-      {/* Muestra errores de validación */}
+    <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
       {Object.keys(errors).length > 0 && (
         <div className="text-red-500 text-sm">
           {errors.title && <p>Title is required</p>}
           {errors.category && <p>Category is required</p>}
         </div>
       )}
-      <Input
-        label="Title"
-        {...register("title", { required: true })}
-        placeholder="Ej. Frontend Learnmap"
+
+      <Input label="Title" {...register("title", { required: true })} placeholder="Ej. Frontend Learnmap" />
+
+      <Controller
+        name="category"
+        control={control}
+        rules={{ required: true }}
+        render={({ field }) => (
+          <Select label="Categoría" {...field}>
+            <option value="">Select a category</option>
+            {categories.map(c => (
+              <option key={c._id} value={c._id}>{c.category}</option>
+            ))}
+          </Select>
+        )}
       />
 
-      <Select label="Categoría" {...register("category", { required: true })}>
-        <option value="">Select a category</option>
-        {categories.map((c) => (
-          <option key={c._id} value={c._id}>
-            {c.category}
-          </option>
-        ))}
-      </Select>
-
-      <Input
-        label="Description (optional)"
-        {...register("description")}
-        placeholder="Brief description of the learnmap"
-      />
+      <Input label="Description (optional)" {...register("description")} placeholder="Brief description" />
 
       <div>
         <label className="block text-sm font-medium">Tags</label>
         <div className="flex gap-2 mt-1">
-          <input
-            type="text"
-            value={tagInput}
-            onChange={(e) => setTagInput(e.target.value)}
-            className="border rounded p-2 flex-1"
-          />
-          <Button type="button" onClick={handleAddTag}>
-            Add
-          </Button>
+          <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)} className="border rounded p-2 flex-1" />
+          <Button type="button" onClick={handleAddTag}>Add</Button>
         </div>
         <div className="flex flex-wrap gap-2 mt-2">
           {tags.map((tag, i) => (
-            <span
-              key={i}
-              className="bg-gray-200 px-2 py-1 rounded-full text-sm"
-            >
-              {tag}
+            <span key={i} className="bg-gray-200 px-2 py-1 rounded-full text-sm flex items-center gap-1">
+              {tag} <button type="button" onClick={() => handleRemoveTag(tag)}>×</button>
             </span>
           ))}
         </div>
@@ -117,9 +108,9 @@ function LearnMapForm({ onSubmit }: { onSubmit: (data: LearnmapFormValues) => vo
         <option value="public">Public</option>
       </Select>
 
-      <Button type="submit">Create Learnmap</Button>
+      <Button type="submit">{submitLabel}</Button>
     </form>
-  )
+  );
 }
 
-export default LearnMapForm
+export default LearnMapForm;

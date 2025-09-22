@@ -4,7 +4,7 @@ export interface Learnmap {
   _id: string
   title: string
   description: string
-  category: string
+  category: { _id: string; category: string } | string
   visibility: "public" | "private"
   status: string
   tags: string[]
