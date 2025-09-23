@@ -1,37 +1,50 @@
-import React from "react";
-import { Button } from "../ui/Button";
+import React from "react"
+import { Button } from "../ui/Button"
+import { Save, Plus } from "lucide-react"
 
-export const Toolbar: React.FC<{ 
-  onAddNode: () => void; 
-  onUndo: () => void; 
-  onRedo: () => void; 
-  canUndo: boolean; 
-  canRedo: boolean;
-  onSave: () => void;
-  isSaving: boolean;
-  hasUnsavedChanges: boolean;
-}> = ({ 
-  onAddNode, 
-  onUndo, 
-  onRedo, 
-  canUndo, 
-  canRedo, 
-  onSave, 
-  isSaving, 
-  hasUnsavedChanges 
+type Props = {
+  onAddNode: () => void
+  onSave: () => void
+  isSaving: boolean
+  hasUnsavedChanges: boolean
+}
+
+export const Toolbar: React.FC<Props> = ({
+  onAddNode,
+  onSave,
+  isSaving,
+  hasUnsavedChanges,
 }) => {
   return (
-    <div className="absolute top-4 left-4 z-20 flex flex-col gap-2 bg-white p-2 rounded shadow">
-      <Button onClick={onAddNode}>+ Nodo</Button>
-      <Button onClick={onUndo} disabled={!canUndo}>↺ Undo</Button>
-      <Button onClick={onRedo} disabled={!canRedo}>↻ Redo</Button>
-      <Button 
+    <div className="flex items-center gap-3">
+      <div className="w-45 h-5 flex items-center">
+        {hasUnsavedChanges && (
+          <span className="text-yellow-600 text-sm font-medium">
+            You have unsaved changes
+          </span>
+        )}
+      </div>
+      <Button
         onClick={onSave}
         disabled={!hasUnsavedChanges || isSaving}
-        className={hasUnsavedChanges ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400'}
+        className={`p-2 rounded ${
+          hasUnsavedChanges ? "bg-[#034C53] text-white" : "bg-gray-200 text-gray-400"
+        }`}
       >
-        {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Save Changes' : 'Saved'}
+        <Save
+          className={`h-5 w-5 ${
+            hasUnsavedChanges ? "text-[#034C53]" : "text-gray-400"
+          }`}
+        />
+      </Button>
+      <Button 
+        onClick={onAddNode} 
+        className={`p-2 rounded ${
+          hasUnsavedChanges ? "bg-[#034C53] text-white" : "bg-gray-200 text-gray-400"
+        }`}
+      >
+        <Plus className="h-5 w-5 text-[#034C53]" />
       </Button>
     </div>
-  );
+  )
 }

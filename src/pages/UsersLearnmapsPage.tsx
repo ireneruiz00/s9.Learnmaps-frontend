@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { getMyLearnmaps } from "../services/learnmapService";
 import { CreateLearnmapButton } from "../components/Learnmap/CreateLearnmapButton";
 import { LearnmapCard } from "../components/shared/LearnmapCard";
+import { LearnmapFiltersBar } from "../components/shared/LearnmapFiltersBar";
 import type { Learnmap } from "../types/learnmapType";
 
 export const UsersLearnmapsPage: React.FC = () => {
@@ -39,7 +40,6 @@ export const UsersLearnmapsPage: React.FC = () => {
     setFiltered((prev) => prev.map((lm) => (lm._id === updated._id ? updated : lm)));
   };
 
-  // Elimina un learnmap de la lista tras borrarlo
   const handleDelete = (id: string) => {
     setLearnmaps((prev) => prev.filter((lm) => lm._id !== id));
     setFiltered((prev) => prev.filter((lm) => lm._id !== id));
@@ -81,49 +81,19 @@ export const UsersLearnmapsPage: React.FC = () => {
         <h1 className="text-2xl font-bold">Your MindMaps</h1>
         <CreateLearnmapButton />
       </div>
-      <div className="flex flex-wrap gap-4 mb-6">
-        <input
-          type="text"
-          placeholder="Search by title, tags, description..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border rounded p-2 flex-1 min-w-[200px]"
-        />
 
-        <select
-          value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
-          className="border rounded p-2"
-        >
-          <option value="">All Categories</option>
-          {learnmaps
-            .map(lm => typeof lm.category === "object" ? lm.category : null)
-            .filter((c, i, arr) => c && arr.findIndex(cat => cat?._id === c._id) === i)
-            .map(c => (
-              <option key={c!._id} value={c!._id}>{c!.category}</option>
-            ))}
-        </select>
-
-        <select
-          value={filterVisibility}
-          onChange={(e) => setFilterVisibility(e.target.value)}
-          className="border rounded p-2"
-        >
-          <option value="">All Visibility</option>
-          <option value="public">Public</option>
-          <option value="private">Private</option>
-        </select>
-
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="border rounded p-2"
-        >
-          <option value="">All Status</option>
-          <option value="active">Active</option>
-          <option value="completed">Completed</option>
-        </select>
-      </div>
+      {/* 🔎 Nuevo componente reutilizable */}
+      <LearnmapFiltersBar
+        search={search}
+        setSearch={setSearch}
+        filterCategory={filterCategory}
+        setFilterCategory={setFilterCategory}
+        filterVisibility={filterVisibility}
+        setFilterVisibility={setFilterVisibility}
+        filterStatus={filterStatus}
+        setFilterStatus={setFilterStatus}
+        learnmaps={learnmaps}
+      />
 
       {loading ? (
         <p>Loading...</p>

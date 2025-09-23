@@ -35,7 +35,6 @@ const CreateLearnmapDialog: React.FC<CreateLearnmapDialogProps> = ({
       navigate(`/learnmap/${learnmap._id}`);
     } catch (err) {
       console.error(err);
-      // You could use a toast notification instead of alert
       alert("Error creating learnmap");
     } finally {
       setLoading(false);
