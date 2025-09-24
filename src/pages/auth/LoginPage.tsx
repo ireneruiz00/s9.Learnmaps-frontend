@@ -24,7 +24,7 @@ function LoginPage() {
   return (
     <div className="mt-50">
       <AuthForm
-      title="Login"
+      title="Sign In"
       error={error}
       onSubmit={handleLogin}
       setEmail={(e) => setEmail(e.target.value)}
@@ -33,7 +33,7 @@ function LoginPage() {
       ctaText="You don't have an account?"
       ctaLink="/signup"
       ctaLinkText="Sign up here"
-      buttonText="Login"/>
+      buttonText="Sign In"/>
     </div>
   )
 }

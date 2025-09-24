@@ -1,79 +1,84 @@
+import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { CreateLearnmapButton } from "../components/Learnmap/CreateLearnmapButton"
+import { LearnmapCard } from "../components/shared/LearnmapCard"
 import { LearnmapFiltersBar } from "../components/shared/LearnmapFiltersBar"
-import { getMyLearnmaps } from "../services/learnmapService";
-import { useState, useEffect } from "react"
+import { searchLearnmaps, fetchCategories } from "../services/learnmapService"
 import type { Learnmap } from "../types/learnmapType"
 
-function HomePage() {
-    const [learnmaps, setLearnmaps] = useState<Learnmap[]>([])
-    const [filtered, setFiltered] = useState<Learnmap[]>([])
-    const [loading, setLoading] = useState(true)
-    const [search, setSearch] = useState("");
-    const [filterCategory, setFilterCategory] = useState("");
-    const [filterVisibility, setFilterVisibility] = useState("");
-    const [filterStatus, setFilterStatus] = useState("");
+export default function HomePage() {
+  const [learnmaps, setLearnmaps] = useState<Learnmap[]>([])
+  const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        let mounted = true
-        
-        const loadLearnmaps = async () => {
-          try {
-            const data = await getMyLearnmaps()
-            if (mounted) setLearnmaps(data)
-          } catch (e) {
-            console.error("Error fetching learnmaps:", e)
-          } finally {
-            if (mounted) setLoading(false)
-          }
-        }
-    
-        loadLearnmaps()
-        return () => {
-          mounted = false
-        }
-      }, [])
+  const [search, setSearch] = useState("")
+  const [filterCategory, setFilterCategory] = useState("")
+  const [categories, setCategories] = useState<{_id: string, category: string}[]>([])
 
-    const filteredLearnmaps = learnmaps.filter((lm) => {
-    let matches = true;
+  const navigate = useNavigate()
 
-    if (filterCategory) {
-      matches =
-        matches &&
-        typeof lm.category === "object" &&
-        lm.category?._id === filterCategory;
+  // Cargar categorías
+  useEffect(() => {
+    fetchCategories().then(setCategories).catch(console.error)
+  }, [])
+
+  // Función de búsqueda/filtro
+  const loadLearnmaps = async () => {
+    setLoading(true)
+    try {
+      const data = await searchLearnmaps({
+        q: search,
+        category: filterCategory
+      })
+      setLearnmaps(data)
+    } catch (err) {
+      console.error("Error fetching learnmaps:", err)
+    } finally {
+      setLoading(false)
     }
+  }
 
-    if (filterVisibility) {
-      matches = matches && lm.visibility === filterVisibility;
-    }
-
-    if (filterStatus) {
-      matches = matches && lm.status === filterStatus;
-    }
-
-    if (search) {
-      const lower = search.toLowerCase();
-      matches =
-        matches &&
-        (lm.title?.toLowerCase().includes(lower) ||
-          lm.description?.toLowerCase().includes(lower) ||
-          lm.tags?.some((t) => t.toLowerCase().includes(lower)));
-    }
-
-    return matches;
-  });
+  // Recargar cada vez que cambie search o category
+  useEffect(() => {
+    loadLearnmaps()
+  }, [search, filterCategory])
 
   return (
-    <LearnmapFiltersBar 
+    <div className="p-6 max-w-7xl mx-auto">
+      {/* Hero */}
+      <div className="text-center mb-12">
+        <h1 className="text-5xl font-bold mb-4">Welcome to Learnmaps</h1>
+        <p className="text-xl mb-6">What do you want to learn today?</p>
+        <CreateLearnmapButton />
+        <p className="mt-6 text-gray-600">
+          Get inspired and guided by maps created by others
+        </p>
+      </div>
+
+      {/* Search & Filter */}
+      <LearnmapFiltersBar
         search={search}
         setSearch={setSearch}
         filterCategory={filterCategory}
         setFilterCategory={setFilterCategory}
-        filterVisibility={filterVisibility}
-        setFilterVisibility={setFilterVisibility}
-        filterStatus={filterStatus}
-        setFilterStatus={setFilterStatus}
-        learnmaps={learnmaps}/>
+        filterVisibility="" // no filtramos por visibilidad aquí
+        setFilterVisibility={() => {}}
+        filterStatus="" // no filtramos por status
+        setFilterStatus={() => {}}
+        learnmaps={categories.map(c => ({ category: c } as any))} // para mostrar categorías
+      />
+
+      {/* Resultados */}
+      {loading ? (
+        <p>Loading...</p>
+      ) : learnmaps.length === 0 ? (
+        <p className="text-center text-gray-500">No learnmaps found</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {learnmaps.map((lm) => (
+            <LearnmapCard key={lm._id} learnmap={lm} />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
-
-export default HomePage

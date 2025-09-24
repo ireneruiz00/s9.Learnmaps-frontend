@@ -11,7 +11,6 @@ function RegisterPage() {
   const [password, setPassword] = useState("")
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
-  const [photoUrl, setPhotoUrl] = useState("")
   const [error, setError] = useState("")
   const navigate = useNavigate()
   const from = useRedirectPath()
@@ -32,12 +31,10 @@ function RegisterPage() {
         firebaseUID: user.uid,
         firstName,
         lastName,
-        photoUrl
       })
     })
       await updateProfile(user, {
       displayName: `${firstName} ${lastName}`,
-      photoURL: photoUrl || undefined
       })
 
       await fetch(`${API_URL}/user/me`, {
@@ -49,7 +46,6 @@ function RegisterPage() {
         body: JSON.stringify({
           firstName,
           lastName,
-          photoUrl
         })
       })
       navigate(from, { replace: true })
@@ -69,7 +65,6 @@ function RegisterPage() {
         setPassword={(e) => setPassword(e.target.value)}
         setFirstName={(e) => setFirstName(e.target.value)}
         setLastName={(e) => setLastName(e.target.value)}
-        setPhotoUrl={(e) => setPhotoUrl(e.target.value)}
         isRegister={true}
         ctaText="You already have an account?"
         ctaLink="/login"
