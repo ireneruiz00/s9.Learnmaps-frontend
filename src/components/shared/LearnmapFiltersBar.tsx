@@ -11,6 +11,8 @@ type LearnmapFiltersBarProps = {
   filterStatus: string;
   setFilterStatus: (value: string) => void;
   learnmaps: Learnmap[];
+  showVisibilityFilter?: boolean; // Nuevo prop opcional
+  showStatusFilter?: boolean; // Nuevo prop opcional
 };
 
 export const LearnmapFiltersBar: React.FC<LearnmapFiltersBarProps> = ({
@@ -23,6 +25,8 @@ export const LearnmapFiltersBar: React.FC<LearnmapFiltersBarProps> = ({
   filterStatus,
   setFilterStatus,
   learnmaps,
+  showVisibilityFilter = true, // Por defecto mostrar
+  showStatusFilter = true, // Por defecto mostrar
 }) => {
   return (
     <div className="flex flex-wrap gap-4 mb-6">
@@ -61,29 +65,33 @@ export const LearnmapFiltersBar: React.FC<LearnmapFiltersBarProps> = ({
           ))}
       </select>
 
-      {/* Visibility */}
-      <select
-        value={filterVisibility}
-        onChange={(e) => setFilterVisibility(e.target.value)}
-        className="border border-gray-300 rounded-lg px-4 py-2 min-w-[140px] shadow-sm bg-white
-                   focus:ring-2 focus:ring-[#034C53]/40 focus:border-[#034C53] outline-none transition cursor-pointer"
-      >
-        <option value="">All Visibility</option>
-        <option value="public">Public</option>
-        <option value="private">Private</option>
-      </select>
+      {/* Visibility - Solo mostrar si showVisibilityFilter es true */}
+      {showVisibilityFilter && (
+        <select
+          value={filterVisibility}
+          onChange={(e) => setFilterVisibility(e.target.value)}
+          className="border border-gray-300 rounded-lg px-4 py-2 min-w-[140px] shadow-sm bg-white
+                     focus:ring-2 focus:ring-[#034C53]/40 focus:border-[#034C53] outline-none transition cursor-pointer"
+        >
+          <option value="">All Visibility</option>
+          <option value="public">Public</option>
+          <option value="private">Private</option>
+        </select>
+      )}
 
-      {/* Status */}
-      <select
-        value={filterStatus}
-        onChange={(e) => setFilterStatus(e.target.value)}
-        className="border border-gray-300 rounded-lg px-4 py-2 min-w-[140px] shadow-sm bg-white
-                   focus:ring-2 focus:ring-[#034C53]/40 focus:border-[#034C53] outline-none transition cursor-pointer"
-      >
-        <option value="">All Status</option>
-        <option value="active">Active</option>
-        <option value="completed">Completed</option>
-      </select>
+      {/* Status - Solo mostrar si showStatusFilter es true */}
+      {showStatusFilter && (
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="border border-gray-300 rounded-lg px-4 py-2 min-w-[140px] shadow-sm bg-white
+                     focus:ring-2 focus:ring-[#034C53]/40 focus:border-[#034C53] outline-none transition cursor-pointer"
+        >
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+      )}
     </div>
   );
 };

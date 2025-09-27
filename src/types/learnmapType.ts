@@ -10,8 +10,12 @@ export interface Learnmap {
   tags: string[]
   nodes: Node[]
   edges: Edge[]
-
-  // Opcional: timestamps si vienen de Mongo
   createdAt?: string
   updatedAt?: string
+  user: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    username?: string;
+  } | string;
 }

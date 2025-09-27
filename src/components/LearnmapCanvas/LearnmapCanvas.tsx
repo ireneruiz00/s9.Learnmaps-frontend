@@ -1,5 +1,6 @@
-// LearnmapCanvasInner (extracto completo listo para pegar)
 import React, { useCallback, useEffect, useState, useRef } from "react";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../../auth/AuthProvider";
 import {
   ReactFlow,
   addEdge,
@@ -19,10 +20,14 @@ import { useLearnmap } from "../../hooks/useLearnmap";
 import { useUndoRedo } from "../../hooks/useUndoRedo";
 import { CanvasHeader } from "./CanvasHeader";
 
-type Props = { learnmapId: string };
+type Props = { 
+  learnmapId: string; 
+  readOnly?: boolean; 
+};
 
-export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
+export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId, readOnly = false }) => {
   const { learnmap, loading, patch } = useLearnmap(learnmapId);
+  const { profile } = useAuth()
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -31,6 +36,15 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+  // Verificar ownership manejando tanto string como objeto
+  const getUserId = (user: string | { _id: string; firstName: string; lastName: string; username?: string } | undefined) => {
+    if (!user) return null;
+    return typeof user === 'string' ? user : user._id;
+  };
+  
+  const isOwner = profile?._id === getUserId(learnmap?.user);
+  const finalReadOnly = readOnly || !isOwner;
 
   const { set: setHistory, reset, finishApply, isApplying } = useUndoRedo<{
     nodes: Node[];
@@ -43,14 +57,16 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
 
   // ---------- historial helper ----------
   const saveToHistory = useCallback(() => {
-    if (isInitialized && !isApplying) {
+    if (isInitialized && !isApplying && !finalReadOnly) {
       setHistory({ nodes, edges });
     }
-  }, [nodes, edges, isInitialized, isApplying, setHistory]);
+  }, [nodes, edges, isInitialized, isApplying, setHistory, finalReadOnly]);
 
   // ---------- updateNodeData (se usa desde nodos y sidebar) ----------
   const updateNodeData = useCallback(
     (nodeId: string, newData: any) => {
+      if (finalReadOnly) return; // No permitir cambios en modo readOnly
+
       setNodes((nds) =>
         nds.map((n) =>
           n.id === nodeId
@@ -85,12 +101,14 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
 
       setTimeout(saveToHistory, 0);
     },
-    [setNodes, saveToHistory]
+    [setNodes, saveToHistory, finalReadOnly]
   );
 
   // ---------- disconnectEdges: elimina edges que partan o lleguen del nodoId ----------
   const disconnectEdges = useCallback(
     (nodeId: string, direction: "source" | "target") => {
+      if (finalReadOnly) return; // No permitir cambios en modo readOnly
+
       setEdges((eds) =>
         eds.filter((e) =>
           direction === "source" ? e.source !== nodeId : e.target !== nodeId
@@ -105,16 +123,16 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
       });
       setTimeout(saveToHistory, 0);
     },
-    [setEdges, edges, saveToHistory]
+    [setEdges, edges, saveToHistory, finalReadOnly]
   );
 
   // ---------- eliminar edge seleccionada ----------
   const handleDeleteSelectedEdge = useCallback(() => {
-    if (!selectedEdgeId) return;
+    if (!selectedEdgeId || finalReadOnly) return;
     setEdges((eds) => eds.filter((e) => e.id !== selectedEdgeId));
     setSelectedEdgeId(null);
     setTimeout(saveToHistory, 0);
-  }, [selectedEdgeId, setEdges, saveToHistory]);
+  }, [selectedEdgeId, setEdges, saveToHistory, finalReadOnly]);
 
   // ---------- inicializar nodes/edges (una sola vez por learnmap) ----------
   useEffect(() => {
@@ -124,10 +142,10 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
       ...n,
       data: {
         ...(n.data || {}),
-        // attach handlers que llaman a las funciones del canvas
-        onChange: (newData: any) => updateNodeData(n.id, newData),
-        onDisconnect: (dir: "source" | "target") => disconnectEdges(n.id, dir),
-        onContextMenu: (e: React.MouseEvent) => {
+        // attach handlers que llaman a las funciones del canvas (solo si no es readOnly)
+        onChange: finalReadOnly ? undefined : (newData: any) => updateNodeData(n.id, newData),
+        onDisconnect: finalReadOnly ? undefined : (dir: "source" | "target") => disconnectEdges(n.id, dir),
+        onContextMenu: finalReadOnly ? undefined : (e: React.MouseEvent) => {
           // si quieres manejar menú contextual, aquí puedes setear selectedNode o abrir modal
           // setSelectedNode({ ...n })
         },
@@ -141,10 +159,12 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
 
     setNodes(initialNodes);
     setEdges(initialEdges);
-    reset({ nodes: initialNodes, edges: initialEdges });
+    if (!finalReadOnly) {
+      reset({ nodes: initialNodes, edges: initialEdges });
+    }
     setIsInitialized(true);
     setHasUnsavedChanges(false);
-  }, [learnmap?._id, isInitialized, setNodes, setEdges, reset, updateNodeData, disconnectEdges]);
+  }, [learnmap?._id, isInitialized, setNodes, setEdges, reset, updateNodeData, disconnectEdges, finalReadOnly]);
 
   // ---------- reset al cambiar learnmapId ----------
   useEffect(() => {
@@ -158,7 +178,7 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
 
   // ---------- detectar cambios para "unsaved" ----------
   useEffect(() => {
-    if (!isInitialized) return;
+    if (!isInitialized || finalReadOnly) return;
 
     const currentNodesJson = JSON.stringify(
       nodes.map((n) => ({
@@ -193,11 +213,13 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
       currentNodesJson !== initialNodesJson || currentEdgesJson !== initialEdgesJson;
 
     setHasUnsavedChanges(hasChanges);
-  }, [nodes, edges, isInitialized]);
+  }, [nodes, edges, isInitialized, finalReadOnly]);
 
   // ---------- handlers de edges, añadir edge ----------
   const onConnect = useCallback(
     (params: Connection) => {
+      if (finalReadOnly) return; // No permitir conexiones en modo readOnly
+
       setEdges((eds) =>
         addEdge(
           {
@@ -211,16 +233,18 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
       );
       setTimeout(saveToHistory, 0);
     },
-    [setEdges, saveToHistory]
+    [setEdges, saveToHistory, finalReadOnly]
   );
 
   // ---------- selección de nodo ----------
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     event.stopPropagation();
-    setSelectedNode(node);
-    // limpiar selección de edge
-    setSelectedEdgeId(null);
-  }, []);
+    if (!finalReadOnly) {
+      setSelectedNode(node);
+      // limpiar selección de edge
+      setSelectedEdgeId(null);
+    }
+  }, [finalReadOnly]);
 
   const onPaneClick = useCallback(() => {
     setSelectedNode(null);
@@ -230,25 +254,29 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   // ---------- selección de edge (click) ----------
   const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
     event.stopPropagation();
-    setSelectedEdgeId(edge.id ?? null);
-    // opcional: deseleccionar nodo
-    setSelectedNode(null);
-  }, []);
+    if (!finalReadOnly) {
+      setSelectedEdgeId(edge.id ?? null);
+      // opcional: deseleccionar nodo
+      setSelectedNode(null);
+    }
+  }, [finalReadOnly]);
 
   // ---------- borrar nodo ----------
   const handleDeleteNode = useCallback(
     (nodeId: string) => {
+      if (finalReadOnly) return;
+
       setNodes((nds) => nds.filter((n) => n.id !== nodeId));
       setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
       if (selectedNode?.id === nodeId) setSelectedNode(null);
       setTimeout(saveToHistory, 0);
     },
-    [setNodes, setEdges, selectedNode, saveToHistory]
+    [setNodes, setEdges, selectedNode, saveToHistory, finalReadOnly]
   );
 
   // ---------- guardar manual (igual que antes) ----------
   const handleSave = useCallback(async () => {
-    if (!learnmap || !hasUnsavedChanges) return;
+    if (!learnmap || !hasUnsavedChanges || finalReadOnly) return;
     setIsSaving(true);
     try {
       const cleanNodes = nodes.map((n) => ({
@@ -281,7 +309,7 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     } finally {
       setIsSaving(false);
     }
-  }, [learnmap, hasUnsavedChanges, nodes, edges, patch]);
+  }, [learnmap, hasUnsavedChanges, nodes, edges, patch, finalReadOnly]);
 
   if (loading) return <div className="p-6">Loading learnmap...</div>;
   if (!learnmap) return <div className="p-6">Learnmap not found</div>;
@@ -290,6 +318,8 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     <div className="w-full">
       <CanvasHeader
         onAddNode={() => {
+          if (finalReadOnly) return; // No permitir agregar nodos en modo readOnly
+          
           const id = `node_${Date.now()}`;
           const newNode: Node = {
             id,
@@ -300,7 +330,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
             },
             data: {
               label: "New node",
-              // por defecto sin borderColor para que no aparezca borde
               color: undefined,
               textColor: "#ffffff",
               borderColor: null,
@@ -318,10 +347,11 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         onSave={handleSave}
         isSaving={isSaving}
         hasUnsavedChanges={hasUnsavedChanges}
+        readOnly={finalReadOnly}
       />
 
-      {/* botón flotante para borrar edge si hay una edge seleccionada */}
-      {selectedEdgeId && (
+      {/* botón flotante para borrar edge si hay una edge seleccionada y NO es readOnly */}
+      {selectedEdgeId && !finalReadOnly && (
         <div className="absolute top-4 right-4 z-40">
           <button
             onClick={handleDeleteSelectedEdge}
@@ -336,38 +366,44 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         <ReactFlow
           nodes={nodes}
           edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
+          onNodesChange={finalReadOnly ? () => {} : onNodesChange}
+          onEdgesChange={finalReadOnly ? () => {} : onEdgesChange}
+          onConnect={finalReadOnly ? () => {} : onConnect}
           onNodeClick={onNodeClick}
           onPaneClick={onPaneClick}
           onEdgeClick={onEdgeClick}
           nodeTypes={nodeTypes}
           fitView
-          deleteKeyCode={["Delete", "Backspace"]}
+          deleteKeyCode={finalReadOnly ? [] : ["Delete", "Backspace"]}
+          nodesDraggable={!finalReadOnly}
+          nodesConnectable={!finalReadOnly}
+          elementsSelectable={!finalReadOnly}
         >
           <MiniMap />
           <Controls />
           <Background />
         </ReactFlow>
 
-        <NodeEditorSidebar
-          node={selectedNode}
-          onChange={(data) => {
-            if (selectedNode) {
-              updateNodeData(selectedNode.id, data);
-            }
-          }}
-          onClose={() => setSelectedNode(null)}
-        />
+        {/* Solo mostrar sidebar si NO es readOnly */}
+        {!finalReadOnly && (
+          <NodeEditorSidebar
+            node={selectedNode}
+            onChange={(data) => {
+              if (selectedNode) {
+                updateNodeData(selectedNode.id, data);
+              }
+            }}
+            onClose={() => setSelectedNode(null)}
+          />
+        )}
       </div>
     </div>
   );
 };
 
-export const LearnmapCanvas: React.FC<Props> = ({ learnmapId }) => (
+export const LearnmapCanvas: React.FC<Props> = ({ learnmapId, readOnly = false }) => (
   <ReactFlowProvider>
-    <LearnmapCanvasInner learnmapId={learnmapId} />
+    <LearnmapCanvasInner learnmapId={learnmapId} readOnly={readOnly} />
   </ReactFlowProvider>
 );
 

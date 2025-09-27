@@ -40,6 +40,7 @@ export const searchLearnmaps = (params: {
   category?: string
   tags?: string[]
   q?: string
+  visibility?: "public" | "private"
 }) => {
   const query = new URLSearchParams()
   if (params.category) query.append("category", params.category)

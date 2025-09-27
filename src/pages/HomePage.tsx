@@ -27,7 +27,8 @@ export default function HomePage() {
     try {
       const data = await searchLearnmaps({
         q: search,
-        category: filterCategory
+        category: filterCategory,
+        visibility: "public" 
       })
       setLearnmaps(data)
     } catch (err) {
@@ -42,13 +43,17 @@ export default function HomePage() {
     loadLearnmaps()
   }, [search, filterCategory])
 
+  const handleLearnmapClick = (learnmapId: string) => {
+    navigate(`/learnmap/${learnmapId}`, { state: { readOnly: true } })
+  }
+
   return (
     <div className="p-6 max-w-7xl mx-auto">
       {/* Hero */}
       <div className="text-center mb-12">
         <h1 className="text-5xl font-bold mb-4">Welcome to Learnmaps</h1>
         <p className="text-xl mb-6">What do you want to learn today?</p>
-        <CreateLearnmapButton />
+        <div className="flex justify-center"><CreateLearnmapButton /></div>
         <p className="mt-6 text-gray-600">
           Get inspired and guided by maps created by others
         </p>
@@ -64,18 +69,25 @@ export default function HomePage() {
         setFilterVisibility={() => {}}
         filterStatus="" // no filtramos por status
         setFilterStatus={() => {}}
+        showVisibilityFilter={false}
+        showStatusFilter={false}
         learnmaps={categories.map(c => ({ category: c } as any))} // para mostrar categorías
       />
 
       {/* Resultados */}
       {loading ? (
-        <p>Loading...</p>
+        <p className="text-center">Loading...</p>
       ) : learnmaps.length === 0 ? (
-        <p className="text-center text-gray-500">No learnmaps found</p>
+        <p className="text-center text-gray-500">No public learnmaps found</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {learnmaps.map((lm) => (
-            <LearnmapCard key={lm._id} learnmap={lm} />
+            <LearnmapCard 
+              key={lm._id} 
+              learnmap={lm}
+              readOnly={true}
+              onCardClick={() => handleLearnmapClick(lm._id)} 
+            />
           ))}
         </div>
       )}

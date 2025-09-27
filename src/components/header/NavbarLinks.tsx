@@ -17,7 +17,7 @@ const links: { to: string; label: string; icon: React.ReactNode }[] = [
     ),
   },
   {
-    to: "/explorer",
+    to: "/home",
     label: "Explore",
     icon: (
       <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#034C53" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
