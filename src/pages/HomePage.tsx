@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useAuth } from "../auth/AuthProvider"
 import { CreateLearnmapButton } from "../components/Learnmap/CreateLearnmapButton"
 import { LearnmapCard } from "../components/shared/LearnmapCard"
 import { LearnmapFiltersBar } from "../components/shared/LearnmapFiltersBar"
@@ -15,6 +16,7 @@ export default function HomePage() {
   const [categories, setCategories] = useState<{_id: string, category: string}[]>([])
 
   const navigate = useNavigate()
+  const { profile } = useAuth()
 
   // Cargar categorías
   useEffect(() => {
@@ -28,15 +30,28 @@ export default function HomePage() {
       const data = await searchLearnmaps({
         q: search,
         category: filterCategory,
-        visibility: "public" 
-      })
-      setLearnmaps(data)
+        // Nota: visibility se filtra del lado del servidor o se asume que solo retorna públicos
+      } as any) // Cast temporal hasta que se actualice el tipo del servicio
+      
+      // Filtrar learnmaps propios del explorador
+      const filteredData = data.filter((lm: Learnmap) => {
+        const learnmapUserId = getUserId(lm.user);
+        return learnmapUserId !== profile?._id; // Excluir learnmaps propios
+      });
+      
+      setLearnmaps(filteredData)
     } catch (err) {
       console.error("Error fetching learnmaps:", err)
     } finally {
       setLoading(false)
     }
   }
+
+  // Helper function para obtener user ID
+  const getUserId = (user: string | { _id: string; firstName: string; lastName: string; username?: string } | undefined) => {
+    if (!user) return null;
+    return typeof user === 'string' ? user : user._id;
+  };
 
   // Recargar cada vez que cambie search o category
   useEffect(() => {
@@ -53,7 +68,9 @@ export default function HomePage() {
       <div className="text-center mb-12">
         <h1 className="text-5xl font-bold mb-4">Welcome to Learnmaps</h1>
         <p className="text-xl mb-6">What do you want to learn today?</p>
-        <div className="flex justify-center"><CreateLearnmapButton /></div>
+        <div className="flex justify-center">
+          <CreateLearnmapButton />
+        </div>
         <p className="mt-6 text-gray-600">
           Get inspired and guided by maps created by others
         </p>
@@ -69,9 +86,9 @@ export default function HomePage() {
         setFilterVisibility={() => {}}
         filterStatus="" // no filtramos por status
         setFilterStatus={() => {}}
-        showVisibilityFilter={false}
-        showStatusFilter={false}
         learnmaps={categories.map(c => ({ category: c } as any))} // para mostrar categorías
+        showVisibilityFilter={false} // Nuevo prop para ocultar el filtro
+        showStatusFilter={false} // Nuevo prop para ocultar el filtro
       />
 
       {/* Resultados */}
