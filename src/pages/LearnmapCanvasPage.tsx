@@ -15,7 +15,6 @@ export const LearnmapCanvasPage: React.FC = () => {
 
   return (
     <div className="p-2">
-      {/* Ya no pasamos readOnly como prop - se determina internamente por ownership */}
       <LearnmapCanvas learnmapId={id} />
     </div>
   )

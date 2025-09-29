@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from "react";
+import { useParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
 import {
   ReactFlow,
@@ -9,8 +10,9 @@ import {
   useNodesState,
   useEdgesState,
   ReactFlowProvider,
+  ConnectionLineType
 } from "@xyflow/react";
-import type { Node, Edge, Connection } from "@xyflow/react";
+import type { Node, Edge, Connection, } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 import { nodeTypes } from "./NodeTypes";
@@ -139,8 +141,19 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     const initialNodes = (learnmap.nodes || []).map((n: any) => ({
       ...n,
       data: {
-        ...(n.data || {}),
-        // attach handlers que llaman a las funciones del canvas (solo si no es readOnly)
+        // Valores por defecto consistentes
+        label: n.data?.label || "New node",
+        color: n.data?.color || "#A0AEC0",
+        textColor: n.data?.textColor || "#ffffff",
+        borderColor: n.data?.borderColor || null,
+        checked: n.data?.checked || false,
+        fontSize: n.data?.fontSize || 14,
+        bold: n.data?.bold || false,
+        italic: n.data?.italic || false,
+        width: n.data?.width || 140,
+        height: n.data?.height || 80,
+        rotation: n.data?.rotation || 0,
+        // handlers para el canvas (solo si no es readOnly)
         onChange: readOnly ? undefined : (newData: any) => updateNodeData(n.id, newData),
         onDisconnect: readOnly ? undefined : (dir: "source" | "target") => disconnectEdges(n.id, dir),
         onContextMenu: readOnly ? undefined : (e: React.MouseEvent) => {
@@ -150,6 +163,8 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     }));
 
     const initialEdges = (learnmap.edges || []).map((e: any) => ({ ...e }));
+
+    console.log("Loading edges with handles:", initialEdges);
 
     initialNodesRef.current = initialNodes;
     initialEdgesRef.current = initialEdges;
@@ -258,6 +273,25 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     }
   }, [readOnly]);
 
+  // ---------- calcular posición del icono de basura sobre edge ----------
+  const getDeleteButtonPosition = useCallback(() => {
+    if (!selectedEdgeId) return { x: 0, y: 0 };
+    
+    const selectedEdge = edges.find(e => e.id === selectedEdgeId);
+    if (!selectedEdge) return { x: 0, y: 0 };
+
+    const sourceNode = nodes.find(n => n.id === selectedEdge.source);
+    const targetNode = nodes.find(n => n.id === selectedEdge.target);
+    
+    if (!sourceNode || !targetNode) return { x: 0, y: 0 };
+
+    // Calcular punto medio entre los nodos
+    const midX = (sourceNode.position.x + targetNode.position.x) / 2;
+    const midY = (sourceNode.position.y + targetNode.position.y) / 2;
+
+    return { x: midX, y: midY };
+  }, [selectedEdgeId, edges, nodes]);
+
   // ---------- borrar nodo ----------
   const handleDeleteNode = useCallback(
     (nodeId: string) => {
@@ -278,11 +312,19 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     try {
       const cleanNodes = nodes.map((n) => ({
         id: n.id,
-        type: n.type ?? "default",
+        type: n.type ?? "custom", // Usar "custom" como tipo por defecto
         data: {
           label: n.data?.label || "New node",
-          color: n.data?.color || "#A0AEC0",
+          color: n.data?.color || "#A0AEC0", // Color por defecto consistente
+          textColor: n.data?.textColor || "#ffffff",
+          borderColor: n.data?.borderColor || null,
           checked: n.data?.checked || false,
+          fontSize: n.data?.fontSize || 14,
+          bold: n.data?.bold || false,
+          italic: n.data?.italic || false,
+          width: n.data?.width || 140,
+          height: n.data?.height || 80,
+          rotation: n.data?.rotation || 0,
         },
         position: {
           x: n.position?.x ?? 0,
@@ -293,9 +335,13 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         id: e.id,
         source: e.source,
         target: e.target,
-        type: e.type ?? "default",
+        sourceHandle: e.sourceHandle, 
+        targetHandle: e.targetHandle, 
+        type: e.type ?? "smoothstep", 
         animated: e.animated ?? false,
       }));
+      
+      console.log("Saving edges with handles:", cleanEdges);
       await patch({ nodes: cleanNodes, edges: cleanEdges });
       initialNodesRef.current = [...nodes];
       initialEdgesRef.current = [...edges];
@@ -315,7 +361,7 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     <div className="w-full">
       <CanvasHeader
         onAddNode={() => {
-          if (readOnly) return; // No permitir agregar nodos en modo readOnly
+          if (readOnly) return; 
           
           const id = `node_${Date.now()}`;
           const newNode: Node = {
@@ -327,7 +373,7 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
             },
             data: {
               label: "New node",
-              color: undefined,
+              color: "#A0AEC0", 
               textColor: "#ffffff",
               borderColor: null,
               checked: false,
@@ -347,18 +393,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         readOnly={readOnly}
       />
 
-      {/* botón flotante para borrar edge si hay una edge seleccionada y NO es readOnly */}
-      {selectedEdgeId && !readOnly && (
-        <div className="absolute top-4 right-4 z-40">
-          <button
-            onClick={handleDeleteSelectedEdge}
-            className="bg-red-600 text-white px-3 py-1 rounded"
-          >
-            Delete edge
-          </button>
-        </div>
-      )}
-
       <div className="w-full h-[75vh] relative">
         <ReactFlow
           nodes={nodes}
@@ -375,11 +409,55 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
           nodesDraggable={!readOnly}
           nodesConnectable={!readOnly}
           elementsSelectable={!readOnly}
+          connectionLineType={ConnectionLineType.SmoothStep} // Forzar tipo de conexión
+          snapToGrid={false} // Evitar snap que puede alterar posiciones
+          snapGrid={[1, 1]} // Grid mínimo
+          defaultEdgeOptions={{
+            type: 'smoothstep',
+            animated: false,
+          }}
         >
           <MiniMap />
           <Controls />
           <Background />
         </ReactFlow>
+
+        {/* Icono de basura flotante sobre edge seleccionado */}
+        {selectedEdgeId && !readOnly && (() => {
+          const position = getDeleteButtonPosition();
+          return (
+            <div
+              className="absolute z-50 pointer-events-auto"
+              style={{
+                left: `${position.x}px`,
+                top: `${position.y}px`,
+                transform: 'translate(-50%, -50%)'
+              }}
+            >
+              <button
+                onClick={handleDeleteSelectedEdge}
+                className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-full shadow-lg transition-colors"
+                title="Delete edge"
+              >
+                <svg 
+                  width="16" 
+                  height="16" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c0-1 1-2 2-2v2m-6 5v6m4-6v6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Solo mostrar sidebar si NO es readOnly */}
         {!readOnly && (
@@ -403,5 +481,3 @@ export const LearnmapCanvas: React.FC<Props> = ({ learnmapId }) => (
     <LearnmapCanvasInner learnmapId={learnmapId} />
   </ReactFlowProvider>
 );
-
-

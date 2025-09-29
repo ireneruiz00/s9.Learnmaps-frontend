@@ -66,13 +66,14 @@ export default function HomePage() {
     <div className="p-6 max-w-7xl mx-auto">
       {/* Hero */}
       <div className="text-center mb-12">
-        <h1 className="text-5xl font-bold mb-4">Welcome to Learnmaps</h1>
-        <p className="text-xl mb-6">What do you want to learn today?</p>
+        <h1 className="text-5xl font-bold mb-4">Welcome to Recapp</h1>
+        <p className="text-lg mb-3">Study smart, map your mind</p>
+        <p className="text-2xl mb-6">What do you want to learn today?</p>
         <div className="flex justify-center">
           <CreateLearnmapButton />
         </div>
         <p className="mt-6 text-gray-600">
-          Get inspired and guided by maps created by others
+          Get inspired by maps created by others
         </p>
       </div>
 
@@ -82,13 +83,13 @@ export default function HomePage() {
         setSearch={setSearch}
         filterCategory={filterCategory}
         setFilterCategory={setFilterCategory}
-        filterVisibility="" // no filtramos por visibilidad aquí
+        filterVisibility="" 
         setFilterVisibility={() => {}}
-        filterStatus="" // no filtramos por status
+        filterStatus="" 
         setFilterStatus={() => {}}
-        learnmaps={categories.map(c => ({ category: c } as any))} // para mostrar categorías
-        showVisibilityFilter={false} // Nuevo prop para ocultar el filtro
-        showStatusFilter={false} // Nuevo prop para ocultar el filtro
+        learnmaps={categories.map(c => ({ category: c } as any))} 
+        showVisibilityFilter={false} 
+        showStatusFilter={false} 
       />
 
       {/* Resultados */}

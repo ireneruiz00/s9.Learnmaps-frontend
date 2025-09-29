@@ -2,7 +2,7 @@ import { useState } from "react";
 import Menu from "./Menu";
 import UserMenu from "./UserMenu";
 import { NavLink } from "react-router-dom";
-import logoIcon from "../../assets/logo.svg"; // <-- use your logo svg/png instead
+import logoIcon from "../../assets/logoRecapp.png";
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);

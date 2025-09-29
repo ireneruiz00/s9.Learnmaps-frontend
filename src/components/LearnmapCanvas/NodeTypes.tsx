@@ -1,4 +1,3 @@
-// CustomNode.tsx
 import React from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
@@ -25,7 +24,7 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 
   const {
     label = "New node",
-    color,
+    color = "#A0AEC0", // Color por defecto consistente
     textColor = "#ffffff",
     borderColor = null, // <-- si es null = no border visible por defecto
     checked = false,
@@ -58,14 +57,14 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
     <div
       onContextMenu={handleContextMenu}
       role="button"
-      // layout + default bg via clase para el caso sin color elegido (bg por defecto)
-      className={`${borderClass} rounded p-3 shadow-lg transition-all flex flex-col justify-between cursor-pointer ${!color ? "bg-[#034C53]/10" : ""}`}
-      // style solo para valores arbitrarios en runtime: tamaño, rotación y override de color/border si el usuario los eligió
+      // layout + default bg solo si NO hay color definido
+      className={`${borderClass} rounded p-3 shadow-lg transition-all flex flex-col justify-between cursor-pointer`}
+      // style para valores dinámicos: siempre aplicar backgroundColor
       style={{
         width: `${width}px`,
         height: `${height}px`,
         transform: `rotate(${rotation}deg)`,
-        ...(color ? { backgroundColor: color } : {}),
+        backgroundColor: color, // Siempre aplicar el color (ya tiene valor por defecto)
         ...(borderColor ? { borderColor: borderColor } : {}),
       }}
     >
@@ -93,13 +92,21 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         </label>
       </div>
 
-      {/* Handles: top/bottom siempre, left/right también (con pequeño offset para visibilidad).
-          Añadimos onDoubleClick para desconectar edges provenientes/destinos del nodo. */}
+      {/* Handles: Posicionamiento absoluto para consistencia */}
       <Handle
         id="top"
         type="target"
         position={Position.Top}
         className="bg-white border border-[#034C53] w-3 h-3 rounded-full"
+        style={{ 
+          top: '-6px',
+          left: '50%',
+          transform: 'translateX(-50%)'
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          onDisconnect?.("target");
+        }}
       />
 
       <Handle
@@ -107,6 +114,15 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         type="source"
         position={Position.Bottom}
         className="bg-white border border-[#034C53] w-3 h-3 rounded-full"
+        style={{ 
+          bottom: '-6px',
+          left: '50%',
+          transform: 'translateX(-50%)'
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          onDisconnect?.("source");
+        }}
       />
 
       <Handle
@@ -114,11 +130,15 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         type="target"
         position={Position.Left}
         className="bg-white border border-[#034C53] w-3 h-3 rounded-full"
+        style={{ 
+          left: '-6px',
+          top: '50%',
+          transform: 'translateY(-50%)'
+        }}
         onDoubleClick={(e) => {
           e.stopPropagation();
           onDisconnect?.("target");
         }}
-        style={{ transform: "translateX(-50%)" }}
       />
 
       <Handle
@@ -126,12 +146,17 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         type="source"
         position={Position.Right}
         className="bg-white border border-[#034C53] w-3 h-3 rounded-full"
+        style={{ 
+          right: '-6px',
+          top: '50%',
+          transform: 'translateY(-50%)'
+        }}
         onDoubleClick={(e) => {
           e.stopPropagation();
           onDisconnect?.("source");
         }}
-        style={{ transform: "translateX(50%)" }}
       />
+
     </div>
   );
 };
@@ -139,6 +164,3 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 export const nodeTypes = {
   custom: CustomNode,
 };
-
-
-

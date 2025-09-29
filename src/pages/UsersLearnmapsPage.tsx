@@ -78,11 +78,10 @@ export const UsersLearnmapsPage: React.FC = () => {
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Your MindMaps</h1>
+        <h1 className="text-2xl font-bold">Your LearnMaps</h1>
         <CreateLearnmapButton />
       </div>
 
-      {/* 🔎 Nuevo componente reutilizable */}
       <LearnmapFiltersBar
         search={search}
         setSearch={setSearch}
