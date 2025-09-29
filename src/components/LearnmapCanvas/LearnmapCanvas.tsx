@@ -1,9 +1,7 @@
-import React, { useCallback, useEffect, useState, useRef } from "react";
-import { useParams } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../auth/AuthProvider";
 import {
   ReactFlow,
-  addEdge,
   Background,
   Controls,
   MiniMap,
@@ -12,7 +10,7 @@ import {
   ReactFlowProvider,
   ConnectionLineType
 } from "@xyflow/react";
-import type { Node, Edge, Connection, } from "@xyflow/react";
+import type { Node, Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 import { nodeTypes } from "./NodeTypes";
@@ -20,6 +18,21 @@ import { NodeEditorSidebar } from "./NodeEditorSidebar";
 import { useLearnmap } from "../../hooks/useLearnmap";
 import { useUndoRedo } from "../../hooks/useUndoRedo";
 import { CanvasHeader } from "./CanvasHeader";
+import { DeleteEdgeButton } from "./DeleteEdgeButton";
+
+import { DEFAULT_EDGE_OPTIONS } from "../../constants/nodesDefaults";
+import { 
+  getUserId, 
+  generateNodeId, 
+  getRandomPosition,
+  cleanNodeData,
+  cleanEdgeData,
+  hasChangesOccurred,
+  calculateMidpoint
+} from "../../utils/canvasHelpers";
+import { useInitialCanvasState } from "../../hooks/useInitialCanvaState";
+import { useNodeDataFactory } from "../../hooks/useNodeDataFactory";
+import { useCanvasHandlers } from "../../hooks/useCanvasHandlers";
 
 type Props = { 
   learnmapId: string; 
@@ -27,7 +40,7 @@ type Props = {
 
 export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   const { learnmap, loading, patch } = useLearnmap(learnmapId);
-  const { profile } = useAuth()
+  const { profile } = useAuth();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -37,22 +50,19 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
-  // Verificar ownership manejando tanto string como objeto
-  const getUserId = (user: string | { _id: string; firstName: string; lastName: string; username?: string } | undefined) => {
-    if (!user) return null;
-    return typeof user === 'string' ? user : user._id;
-  };
-  
   const isOwner = profile?._id === getUserId(learnmap?.user);
-  const readOnly = !isOwner; 
+  const readOnly = !isOwner;
 
-  const { set: setHistory, reset, finishApply, isApplying } = useUndoRedo<{
+  const { set: setHistory, reset: resetHistory, isApplying } = useUndoRedo<{
     nodes: Node[];
     edges: Edge[];
-  }>({ nodes: [], edges: [] });
+  }>({ 
+    nodes: [], 
+    edges: [] 
+  });
 
-  const initialNodesRef = useRef<Node[]>([]);
-  const initialEdgesRef = useRef<Edge[]>([]);
+  const { initialNodes, initialEdges, reset: resetInitialState, set: setInitialState } = 
+    useInitialCanvasState();
 
   const saveToHistory = useCallback(() => {
     if (isInitialized && !isApplying && !readOnly) {
@@ -60,178 +70,64 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     }
   }, [nodes, edges, isInitialized, isApplying, setHistory, readOnly]);
 
-  const updateNodeData = useCallback(
-    (nodeId: string, newData: any) => {
-      if (readOnly) return; 
-
-      setNodes((nds) =>
-        nds.map((n) =>
-          n.id === nodeId
-            ? {
-                ...n,
-                data: {
-                  ...newData,
-                  onChange: n.data?.onChange,
-                  onDisconnect: n.data?.onDisconnect,
-                  onContextMenu: n.data?.onContextMenu,
-                },
-              }
-            : n
-        )
-      );
-
-      setSelectedNode((prev) =>
-        prev && prev.id === nodeId
-          ? {
-              ...prev,
-              data: {
-                ...newData,
-                onChange: prev.data?.onChange,
-                onDisconnect: prev.data?.onDisconnect,
-                onContextMenu: prev.data?.onContextMenu,
-              },
-            }
-          : prev
-      );
-
-      setTimeout(saveToHistory, 0);
-    },
-    [setNodes, saveToHistory, readOnly]
+  const {
+    updateNodeData,
+    disconnectEdges,
+    handleDeleteEdge,
+    handleConnect,
+    handleDeleteNode,
+  } = useCanvasHandlers(
+    readOnly,
+    setNodes,
+    setEdges,
+    edges,
+    saveToHistory,
+    setSelectedNode,
+    setSelectedEdgeId
   );
 
-  const disconnectEdges = useCallback(
-    (nodeId: string, direction: "source" | "target") => {
-      if (readOnly) return; 
+  const createNodeData = useNodeDataFactory(readOnly, updateNodeData, disconnectEdges);
 
-      setEdges((eds) =>
-        eds.filter((e) =>
-          direction === "source" ? e.source !== nodeId : e.target !== nodeId
-        )
-      );
-      setSelectedEdgeId((prev) => {
-        if (!prev) return prev;
-        const still = edges.find((e) => e.id === prev);
-        return still ? prev : null;
-      });
-      setTimeout(saveToHistory, 0);
-    },
-    [setEdges, edges, saveToHistory, readOnly]
-  );
-
-  const handleDeleteSelectedEdge = useCallback(() => {
-    if (!selectedEdgeId || readOnly) return;
-    setEdges((eds) => eds.filter((e) => e.id !== selectedEdgeId));
-    setSelectedEdgeId(null);
-    setTimeout(saveToHistory, 0);
-  }, [selectedEdgeId, setEdges, saveToHistory, readOnly]);
-
+  // Inicialización
   useEffect(() => {
     if (!learnmap || isInitialized) return;
 
-    const initialNodes = (learnmap.nodes || []).map((n: any) => ({
+    const initialNodes: Node[] = (learnmap.nodes || []).map((n: any) => ({
       ...n,
-      data: {
-        label: n.data?.label || "New node",
-        color: n.data?.color || "#616b78ff",
-        textColor: n.data?.textColor || "#000000ff",
-        borderColor: n.data?.borderColor || null,
-        checked: n.data?.checked || false,
-        fontSize: n.data?.fontSize || 14,
-        bold: n.data?.bold || false,
-        italic: n.data?.italic || false,
-        width: n.data?.width || 140,
-        height: n.data?.height || 80,
-        rotation: n.data?.rotation || 0,
-        onChange: readOnly ? undefined : (newData: any) => updateNodeData(n.id, newData),
-        onDisconnect: readOnly ? undefined : (dir: "source" | "target") => disconnectEdges(n.id, dir),
-        onContextMenu: readOnly ? undefined : (e: React.MouseEvent) => {
-        },
-      },
+      data: createNodeData(n.id, n.data),
     }));
 
-    const initialEdges = (learnmap.edges || []).map((e: any) => ({ ...e }));
+    const initialEdges: Edge[] = (learnmap.edges || []).map((e: any) => ({ ...e }));
 
-    console.log("Loading edges with handles:", initialEdges);
-
-    initialNodesRef.current = initialNodes;
-    initialEdgesRef.current = initialEdges;
-
+    setInitialState(initialNodes, initialEdges);
     setNodes(initialNodes);
     setEdges(initialEdges);
+    
     if (!readOnly) {
-      reset({ nodes: initialNodes, edges: initialEdges });
+      resetHistory({ nodes: initialNodes, edges: initialEdges });
     }
+    
     setIsInitialized(true);
     setHasUnsavedChanges(false);
-  }, [learnmap?._id, isInitialized, setNodes, setEdges, reset, updateNodeData, disconnectEdges, readOnly]);
+  }, [learnmap?._id, isInitialized, createNodeData, readOnly, setNodes, setEdges, resetHistory, setInitialState]);
 
+  // Reset al cambiar learnmap
   useEffect(() => {
     setIsInitialized(false);
     setSelectedNode(null);
     setSelectedEdgeId(null);
     setHasUnsavedChanges(false);
-    initialNodesRef.current = [];
-    initialEdgesRef.current = [];
+    resetInitialState();
   }, [learnmapId]);
 
+  // Detección de cambios
   useEffect(() => {
     if (!isInitialized || readOnly) return;
-
-    const currentNodesJson = JSON.stringify(
-      nodes.map((n) => ({
-        id: n.id,
-        type: n.type,
-        position: n.position,
-        data: {
-          label: n.data?.label,
-          color: n.data?.color,
-          checked: n.data?.checked,
-        },
-      }))
-    );
-
-    const initialNodesJson = JSON.stringify(
-      initialNodesRef.current.map((n) => ({
-        id: n.id,
-        type: n.type,
-        position: n.position,
-        data: {
-          label: n.data?.label,
-          color: n.data?.color,
-          checked: n.data?.checked,
-        },
-      }))
-    );
-
-    const currentEdgesJson = JSON.stringify(edges);
-    const initialEdgesJson = JSON.stringify(initialEdgesRef.current);
-
-    const hasChanges =
-      currentNodesJson !== initialNodesJson || currentEdgesJson !== initialEdgesJson;
-
+    const hasChanges = hasChangesOccurred(nodes, initialNodes, edges, initialEdges);
     setHasUnsavedChanges(hasChanges);
-  }, [nodes, edges, isInitialized, readOnly]);
+  }, [nodes, edges, isInitialized, readOnly, initialNodes, initialEdges]);
 
-  const onConnect = useCallback(
-    (params: Connection) => {
-      if (readOnly) return; 
-
-      setEdges((eds) =>
-        addEdge(
-          {
-            ...params,
-            id: `e${params.source}-${params.sourceHandle}_${params.target}-${params.targetHandle}`,
-            type: "smoothstep", 
-            animated: false,
-          },
-          eds
-        )
-      );
-      setTimeout(saveToHistory, 0);
-    },
-    [setEdges, saveToHistory, readOnly]
-  );
-
+  // Handlers de selección
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     event.stopPropagation();
     if (!readOnly) {
@@ -264,63 +160,34 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     
     if (!sourceNode || !targetNode) return { x: 0, y: 0 };
 
-    const midX = (sourceNode.position.x + targetNode.position.x) / 2;
-    const midY = (sourceNode.position.y + targetNode.position.y) / 2;
-
-    return { x: midX, y: midY };
+    return calculateMidpoint(sourceNode.position, targetNode.position);
   }, [selectedEdgeId, edges, nodes]);
 
-  const handleDeleteNode = useCallback(
-    (nodeId: string) => {
-      if (readOnly) return;
-
-      setNodes((nds) => nds.filter((n) => n.id !== nodeId));
-      setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
-      if (selectedNode?.id === nodeId) setSelectedNode(null);
-      setTimeout(saveToHistory, 0);
-    },
-    [setNodes, setEdges, selectedNode, saveToHistory, readOnly]
-  );
+  const handleAddNode = useCallback(() => {
+    if (readOnly) return;
+    
+    const id = generateNodeId();
+    const newNode: Node = {
+      id,
+      type: "custom",
+      position: getRandomPosition(),
+      data: createNodeData(id),
+    };
+    
+    setNodes((nds) => [...nds, newNode]);
+    setTimeout(saveToHistory, 0);
+  }, [readOnly, setNodes, createNodeData, saveToHistory]);
 
   const handleSave = useCallback(async () => {
     if (!learnmap || !hasUnsavedChanges || readOnly) return;
+    
     setIsSaving(true);
     try {
-      const cleanNodes = nodes.map((n) => ({
-        id: n.id,
-        type: n.type ?? "custom", 
-        data: {
-          label: n.data?.label || "New node",
-          color: n.data?.color || "#A0AEC0", 
-          textColor: n.data?.textColor || "#ffffff",
-          borderColor: n.data?.borderColor || null,
-          checked: n.data?.checked || false,
-          fontSize: n.data?.fontSize || 14,
-          bold: n.data?.bold || false,
-          italic: n.data?.italic || false,
-          width: n.data?.width || 140,
-          height: n.data?.height || 80,
-          rotation: n.data?.rotation || 0,
-        },
-        position: {
-          x: n.position?.x ?? 0,
-          y: n.position?.y ?? 0,
-        },
-      }));
-      const cleanEdges = edges.map((e) => ({
-        id: e.id,
-        source: e.source,
-        target: e.target,
-        sourceHandle: e.sourceHandle, 
-        targetHandle: e.targetHandle, 
-        type: e.type ?? "smoothstep", 
-        animated: e.animated ?? false,
-      }));
+      const cleanNodes = nodes.map(cleanNodeData);
+      const cleanEdges = edges.map(cleanEdgeData);
       
-      console.log("Saving edges with handles:", cleanEdges);
       await patch({ nodes: cleanNodes, edges: cleanEdges });
-      initialNodesRef.current = [...nodes];
-      initialEdgesRef.current = [...edges];
+      setInitialState([...nodes], [...edges]);
       setHasUnsavedChanges(false);
     } catch (err) {
       console.error("Error saving:", err);
@@ -333,36 +200,30 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   if (loading) return <div className="p-6">Loading learnmap...</div>;
   if (!learnmap) return <div className="p-6">Learnmap not found</div>;
 
+  const reactFlowProps = readOnly
+    ? {
+        onNodesChange: () => {},
+        onEdgesChange: () => {},
+        onConnect: () => {},
+        deleteKeyCode: [],
+        nodesDraggable: false,
+        nodesConnectable: false,
+        elementsSelectable: false,
+      }
+    : {
+        onNodesChange,
+        onEdgesChange,
+        onConnect: handleConnect,
+        deleteKeyCode: ["Delete", "Backspace"],
+        nodesDraggable: true,
+        nodesConnectable: true,
+        elementsSelectable: true,
+      };
+
   return (
     <div className="w-full">
       <CanvasHeader
-        onAddNode={() => {
-          if (readOnly) return; 
-          
-          const id = `node_${Date.now()}`;
-          const newNode: Node = {
-            id,
-            type: "custom",
-            position: {
-              x: Math.random() * 500 + 100,
-              y: Math.random() * 300 + 100,
-            },
-            data: {
-              label: "New node",
-              color: "#A0AEC0", 
-              textColor: "#ffffff",
-              borderColor: null,
-              checked: false,
-              onChange: (newData: any) => updateNodeData(id, newData),
-              onDisconnect: (dir: "source" | "target") => disconnectEdges(id, dir),
-              onContextMenu: (e: React.MouseEvent) => {
-                /* opcional */
-              },
-            },
-          };
-          setNodes((nds) => [...nds, newNode]);
-          setTimeout(saveToHistory, 0);
-        }}
+        onAddNode={handleAddNode}
         onSave={handleSave}
         isSaving={isSaving}
         hasUnsavedChanges={hasUnsavedChanges}
@@ -373,69 +234,29 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         <ReactFlow
           nodes={nodes}
           edges={edges}
-          onNodesChange={readOnly ? () => {} : onNodesChange}
-          onEdgesChange={readOnly ? () => {} : onEdgesChange}
-          onConnect={readOnly ? () => {} : onConnect}
+          {...reactFlowProps}
           onNodeClick={onNodeClick}
           onPaneClick={onPaneClick}
           onEdgeClick={onEdgeClick}
           nodeTypes={nodeTypes}
           fitView
-          deleteKeyCode={readOnly ? [] : ["Delete", "Backspace"]}
-          nodesDraggable={!readOnly}
-          nodesConnectable={!readOnly}
-          elementsSelectable={!readOnly}
-          connectionLineType={ConnectionLineType.SmoothStep} 
-          snapToGrid={false} 
+          connectionLineType={ConnectionLineType.SmoothStep}
+          snapToGrid={false}
           snapGrid={[1, 1]}
-          defaultEdgeOptions={{
-            type: 'smoothstep',
-            animated: false,
-          }}
+          defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
         >
           <MiniMap />
           <Controls />
           <Background />
         </ReactFlow>
 
-        {/* Icono de basura flotante sobre edge seleccionado */}
-        {selectedEdgeId && !readOnly && (() => {
-          const position = getDeleteButtonPosition();
-          return (
-            <div
-              className="absolute z-50 pointer-events-auto"
-              style={{
-                left: `${position.x}px`,
-                top: `${position.y}px`,
-                transform: 'translate(-50%, -50%)'
-              }}
-            >
-              <button
-                onClick={handleDeleteSelectedEdge}
-                className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-full shadow-lg transition-colors"
-                title="Delete edge"
-              >
-                <svg 
-                  width="16" 
-                  height="16" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c0-1 1-2 2-2v2m-6 5v6m4-6v6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          );
-        })()}
+        {selectedEdgeId && !readOnly && (
+          <DeleteEdgeButton
+            position={getDeleteButtonPosition()}
+            onClick={() => handleDeleteEdge(selectedEdgeId)}
+          />
+        )}
 
-        {/* Solo mostrar sidebar si NO es readOnly */}
         {!readOnly && (
           <NodeEditorSidebar
             node={selectedNode}
