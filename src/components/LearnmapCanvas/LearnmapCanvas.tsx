@@ -21,15 +21,11 @@ import { CanvasHeader } from "./CanvasHeader";
 import { DeleteEdgeButton } from "./DeleteEdgeButton";
 
 import { DEFAULT_EDGE_OPTIONS } from "../../constants/nodesDefaults";
-import { 
-  getUserId, 
-  generateNodeId, 
-  getRandomPosition,
-  cleanNodeData,
-  cleanEdgeData,
-  hasChangesOccurred,
-  calculateMidpoint
-} from "../../utils/canvasHelpers";
+import { getUserId } from "../../lib/canvas/users";
+import { cleanNodeData, cleanEdgeData } from "../../lib/canvas/clean";
+import { hasChangesOccurred } from "../../lib/canvas/compare";
+import { generateNodeId, getRandomPosition } from "../../lib/ids";
+import { calculateMidpoint } from "../../lib/math";
 import { useInitialCanvasState } from "../../hooks/useInitialCanvaState";
 import { useNodeDataFactory } from "../../hooks/useNodeDataFactory";
 import { useCanvasHandlers } from "../../hooks/useCanvasHandlers";

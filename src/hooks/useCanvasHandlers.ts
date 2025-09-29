@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import type { Node, Edge, Connection } from "@xyflow/react";
 import { addEdge } from "@xyflow/react";
-import { generateEdgeId } from "../utils/canvasHelpers";
+import { generateEdgeId } from "../lib/ids";
 import { DEFAULT_EDGE_OPTIONS } from "../constants/nodesDefaults";
 
 type SetNodesFunction = React.Dispatch<React.SetStateAction<Node[]>>;
