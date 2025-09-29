@@ -9,7 +9,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue } from "../../../components/ui/select";
+  SelectValue } from "../ui/shadcn/ui/select";
 import {
   Form,
   FormControl,
@@ -18,7 +18,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../../components/ui/form";
+} from "../ui/shadcn/ui/form";
 
 // Define the form schema with Zod
 const learnmapFormSchema = z.object({

@@ -44,28 +44,25 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
   };
   
   const isOwner = profile?._id === getUserId(learnmap?.user);
-  const readOnly = !isOwner; // Siempre readOnly si no eres el owner
+  const readOnly = !isOwner; 
 
   const { set: setHistory, reset, finishApply, isApplying } = useUndoRedo<{
     nodes: Node[];
     edges: Edge[];
   }>({ nodes: [], edges: [] });
 
-  // refs para estado inicial
   const initialNodesRef = useRef<Node[]>([]);
   const initialEdgesRef = useRef<Edge[]>([]);
 
-  // ---------- historial helper ----------
   const saveToHistory = useCallback(() => {
     if (isInitialized && !isApplying && !readOnly) {
       setHistory({ nodes, edges });
     }
   }, [nodes, edges, isInitialized, isApplying, setHistory, readOnly]);
 
-  // ---------- updateNodeData (se usa desde nodos y sidebar) ----------
   const updateNodeData = useCallback(
     (nodeId: string, newData: any) => {
-      if (readOnly) return; // No permitir cambios en modo readOnly
+      if (readOnly) return; 
 
       setNodes((nds) =>
         nds.map((n) =>
@@ -74,7 +71,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
                 ...n,
                 data: {
                   ...newData,
-                  // preservamos onChange/onDisconnect si existen en el nodo previo
                   onChange: n.data?.onChange,
                   onDisconnect: n.data?.onDisconnect,
                   onContextMenu: n.data?.onContextMenu,
@@ -84,7 +80,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         )
       );
 
-      // si está seleccionado, actualizamos selectedNode para sincronizar sidebar inmediatamente
       setSelectedNode((prev) =>
         prev && prev.id === nodeId
           ? {
@@ -104,20 +99,17 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     [setNodes, saveToHistory, readOnly]
   );
 
-  // ---------- disconnectEdges: elimina edges que partan o lleguen del nodoId ----------
   const disconnectEdges = useCallback(
     (nodeId: string, direction: "source" | "target") => {
-      if (readOnly) return; // No permitir cambios en modo readOnly
+      if (readOnly) return; 
 
       setEdges((eds) =>
         eds.filter((e) =>
           direction === "source" ? e.source !== nodeId : e.target !== nodeId
         )
       );
-      // si había una edge seleccionada que borramos, limpiar selección
       setSelectedEdgeId((prev) => {
         if (!prev) return prev;
-        // si la edge todavía existe después del filtrado, la mantenemos, si no la limpiamos
         const still = edges.find((e) => e.id === prev);
         return still ? prev : null;
       });
@@ -126,7 +118,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     [setEdges, edges, saveToHistory, readOnly]
   );
 
-  // ---------- eliminar edge seleccionada ----------
   const handleDeleteSelectedEdge = useCallback(() => {
     if (!selectedEdgeId || readOnly) return;
     setEdges((eds) => eds.filter((e) => e.id !== selectedEdgeId));
@@ -134,17 +125,15 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     setTimeout(saveToHistory, 0);
   }, [selectedEdgeId, setEdges, saveToHistory, readOnly]);
 
-  // ---------- inicializar nodes/edges (una sola vez por learnmap) ----------
   useEffect(() => {
     if (!learnmap || isInitialized) return;
 
     const initialNodes = (learnmap.nodes || []).map((n: any) => ({
       ...n,
       data: {
-        // Valores por defecto consistentes
         label: n.data?.label || "New node",
-        color: n.data?.color || "#A0AEC0",
-        textColor: n.data?.textColor || "#ffffff",
+        color: n.data?.color || "#616b78ff",
+        textColor: n.data?.textColor || "#000000ff",
         borderColor: n.data?.borderColor || null,
         checked: n.data?.checked || false,
         fontSize: n.data?.fontSize || 14,
@@ -153,11 +142,9 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
         width: n.data?.width || 140,
         height: n.data?.height || 80,
         rotation: n.data?.rotation || 0,
-        // handlers para el canvas (solo si no es readOnly)
         onChange: readOnly ? undefined : (newData: any) => updateNodeData(n.id, newData),
         onDisconnect: readOnly ? undefined : (dir: "source" | "target") => disconnectEdges(n.id, dir),
         onContextMenu: readOnly ? undefined : (e: React.MouseEvent) => {
-          // si quieres manejar menú contextual, aquí puedes setear selectedNode o abrir modal
         },
       },
     }));
@@ -178,7 +165,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     setHasUnsavedChanges(false);
   }, [learnmap?._id, isInitialized, setNodes, setEdges, reset, updateNodeData, disconnectEdges, readOnly]);
 
-  // ---------- reset al cambiar learnmapId ----------
   useEffect(() => {
     setIsInitialized(false);
     setSelectedNode(null);
@@ -188,7 +174,6 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     initialEdgesRef.current = [];
   }, [learnmapId]);
 
-  // ---------- detectar cambios para "unsaved" ----------
   useEffect(() => {
     if (!isInitialized || readOnly) return;
 
@@ -227,17 +212,16 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     setHasUnsavedChanges(hasChanges);
   }, [nodes, edges, isInitialized, readOnly]);
 
-  // ---------- handlers de edges, añadir edge ----------
   const onConnect = useCallback(
     (params: Connection) => {
-      if (readOnly) return; // No permitir conexiones en modo readOnly
+      if (readOnly) return; 
 
       setEdges((eds) =>
         addEdge(
           {
             ...params,
             id: `e${params.source}-${params.sourceHandle}_${params.target}-${params.targetHandle}`,
-            type: "smoothstep", // asegura que se pinta
+            type: "smoothstep", 
             animated: false,
           },
           eds
@@ -248,12 +232,10 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     [setEdges, saveToHistory, readOnly]
   );
 
-  // ---------- selección de nodo ----------
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
     event.stopPropagation();
     if (!readOnly) {
       setSelectedNode(node);
-      // limpiar selección de edge
       setSelectedEdgeId(null);
     }
   }, [readOnly]);
@@ -263,17 +245,14 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     setSelectedEdgeId(null);
   }, []);
 
-  // ---------- selección de edge (click) ----------
   const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
     event.stopPropagation();
     if (!readOnly) {
       setSelectedEdgeId(edge.id ?? null);
-      // opcional: deseleccionar nodo
       setSelectedNode(null);
     }
   }, [readOnly]);
 
-  // ---------- calcular posición del icono de basura sobre edge ----------
   const getDeleteButtonPosition = useCallback(() => {
     if (!selectedEdgeId) return { x: 0, y: 0 };
     
@@ -285,14 +264,12 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     
     if (!sourceNode || !targetNode) return { x: 0, y: 0 };
 
-    // Calcular punto medio entre los nodos
     const midX = (sourceNode.position.x + targetNode.position.x) / 2;
     const midY = (sourceNode.position.y + targetNode.position.y) / 2;
 
     return { x: midX, y: midY };
   }, [selectedEdgeId, edges, nodes]);
 
-  // ---------- borrar nodo ----------
   const handleDeleteNode = useCallback(
     (nodeId: string) => {
       if (readOnly) return;
@@ -305,17 +282,16 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
     [setNodes, setEdges, selectedNode, saveToHistory, readOnly]
   );
 
-  // ---------- guardar manual (igual que antes) ----------
   const handleSave = useCallback(async () => {
     if (!learnmap || !hasUnsavedChanges || readOnly) return;
     setIsSaving(true);
     try {
       const cleanNodes = nodes.map((n) => ({
         id: n.id,
-        type: n.type ?? "custom", // Usar "custom" como tipo por defecto
+        type: n.type ?? "custom", 
         data: {
           label: n.data?.label || "New node",
-          color: n.data?.color || "#A0AEC0", // Color por defecto consistente
+          color: n.data?.color || "#A0AEC0", 
           textColor: n.data?.textColor || "#ffffff",
           borderColor: n.data?.borderColor || null,
           checked: n.data?.checked || false,
@@ -409,9 +385,9 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
           nodesDraggable={!readOnly}
           nodesConnectable={!readOnly}
           elementsSelectable={!readOnly}
-          connectionLineType={ConnectionLineType.SmoothStep} // Forzar tipo de conexión
-          snapToGrid={false} // Evitar snap que puede alterar posiciones
-          snapGrid={[1, 1]} // Grid mínimo
+          connectionLineType={ConnectionLineType.SmoothStep} 
+          snapToGrid={false} 
+          snapGrid={[1, 1]}
           defaultEdgeOptions={{
             type: 'smoothstep',
             animated: false,

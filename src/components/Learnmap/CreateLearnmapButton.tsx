@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button }  from "../../../components/ui/button";
+import { Button }  from "../ui/shadcn/ui/button";
 import CreateLearnmapDialog from "./CreateLearnmapDialog";
 
 type CreateLearnmapButtonProps = {

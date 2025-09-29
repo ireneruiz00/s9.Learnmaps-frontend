@@ -4,9 +4,9 @@ import type { NodeProps } from "@xyflow/react";
 
 type NodeData = {
   label?: string;
-  color?: string;         // background color (user)
-  textColor?: string;     // text color
-  borderColor?: string | null;   // user border color (null = no custom border)
+  color?: string;         
+  textColor?: string;    
+  borderColor?: string | null; 
   checked?: boolean;
   fontSize?: number;
   bold?: boolean;
@@ -16,7 +16,7 @@ type NodeData = {
   rotation?: number;
   onChange?: (d: any) => void;
   onContextMenu?: (e: React.MouseEvent, nodeId: string) => void;
-  onDisconnect?: (direction: "source" | "target") => void; // llamada al hacer doble click en un handle
+  onDisconnect?: (direction: "source" | "target") => void; 
 };
 
 export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
@@ -24,9 +24,9 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 
   const {
     label = "New node",
-    color = "#A0AEC0", // Color por defecto consistente
+    color = "#A0AEC0", 
     textColor = "#ffffff",
-    borderColor = null, // <-- si es null = no border visible por defecto
+    borderColor = null, 
     checked = false,
     fontSize = 14,
     bold = false,
@@ -49,22 +49,19 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
     onContextMenu?.(e, id);
   };
 
-  // Border class: si usuario NO ha elegido borderColor usamos la clase de selección;
-  // si sí eligió borderColor lo aplicamos por style para que tenga prioridad (user choice).
+  
   const borderClass = borderColor ? "border-2 border-transparent" : (selected ? "border-2 border-[#034C53]" : "border-2 border-transparent");
 
   return (
     <div
       onContextMenu={handleContextMenu}
       role="button"
-      // layout + default bg solo si NO hay color definido
       className={`${borderClass} rounded p-3 shadow-lg transition-all flex flex-col justify-between cursor-pointer`}
-      // style para valores dinámicos: siempre aplicar backgroundColor
       style={{
         width: `${width}px`,
         height: `${height}px`,
         transform: `rotate(${rotation}deg)`,
-        backgroundColor: color, // Siempre aplicar el color (ya tiene valor por defecto)
+        backgroundColor: color, 
         ...(borderColor ? { borderColor: borderColor } : {}),
       }}
     >
@@ -92,7 +89,6 @@ export const CustomNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         </label>
       </div>
 
-      {/* Handles: Posicionamiento absoluto para consistencia */}
       <Handle
         id="top"
         type="target"

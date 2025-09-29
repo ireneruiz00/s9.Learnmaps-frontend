@@ -24,9 +24,8 @@ export const LearnmapCard: React.FC<Props> = ({
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { profile } = useAuth(); // Cambio de 'user' a 'profile'
+  const { profile } = useAuth(); 
 
-  // Verificar ownership usando el profile del backend
   const isOwner = profile?._id === (typeof learnmap.user === 'string' ? learnmap.user : learnmap.user._id);
   const finalReadOnly = readOnly || !isOwner;
 
@@ -72,15 +71,13 @@ export const LearnmapCard: React.FC<Props> = ({
     if (onCardClick) {
       onCardClick();
     } else {
-      // Comportamiento por defecto (para tus learnmaps)
       navigate(`/learnmap/${learnmap._id}`, { state: { readOnly: finalReadOnly } });
     }
   };
 
-  // Helper para obtener el username del autor
   const getAuthorUsername = () => {
     if (typeof learnmap.user === 'string') {
-      return 'Unknown'; // Si solo tenemos el ID, no podemos mostrar el username
+      return 'Unknown'; 
     }
     return learnmap.user.username || `${learnmap.user.firstName} ${learnmap.user.lastName}`;
   };
@@ -122,15 +119,13 @@ export const LearnmapCard: React.FC<Props> = ({
             Visibility: <span className="font-medium">{learnmap.visibility}</span>
           </div>
 
-          {/* Mostrar el autor si no es el owner */}
           {finalReadOnly && typeof learnmap.user !== 'string' && (
             <div className={`mt-2 text-xs ${learnmap.status === "completed" ? "text-white/70" : "text-gray-500"}`}>
               Created by: <span className="font-medium">{getAuthorUsername()}</span>
             </div>
           )}
         </div>
-
-        {/* Solo mostrar controles si NO es finalReadOnly */}
+        
         {!finalReadOnly && (
           <div className="mt-5 flex justify-between items-center">
             <label className="flex items-center gap-2 text-xs cursor-pointer select-none">
@@ -144,8 +139,7 @@ export const LearnmapCard: React.FC<Props> = ({
             </div>
           </div>
         )}
-
-        {/* Mostrar mensaje de "double-click to view" si es readOnly */}
+       
         {finalReadOnly && (
           <div className="mt-5 text-center">
             <p className={`text-xs ${learnmap.status === "completed" ? "text-white/70" : "text-gray-500"}`}>
@@ -154,8 +148,7 @@ export const LearnmapCard: React.FC<Props> = ({
           </div>
         )}
       </div>
-
-      {/* Solo mostrar popup de edición si NO es finalReadOnly */}
+     
       {!finalReadOnly && (
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
           <DialogContent>

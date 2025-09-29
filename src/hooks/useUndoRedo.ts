@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 
 export const useUndoRedo = <T,>(initial: T) => {
   const [history, setHistory] = useState<T[]>([initial]);
