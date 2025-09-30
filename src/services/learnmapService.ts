@@ -27,11 +27,18 @@ export const deleteLearnmap = (id: string) =>
   apiClient.delete(`/learnmap/${id}`).then((r) => r.data)
 
 export const getLearnmapById = (id: string) =>
-  apiClient.get(`/learnmap/${id}`).then((r) => r.data)
+  apiClient.get(`/learnmap/${id}`).then((r) => {
+    console.log("Fetched learnmap by id:", r.data)
+    return r.data
+  })
 
 // Extensiones
-export const getMyLearnmaps = () =>
-  apiClient.get("/learnmap/my").then((r) => r.data)
+export const getMyLearnmaps = () => 
+  apiClient.get("/learnmap/my").then((r) => {
+    return r.data
+  })
+
+  
 
 export const getPublicLearnmaps = () =>
   apiClient.get("/learnmap/public").then((r) => r.data)

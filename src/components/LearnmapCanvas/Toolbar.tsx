@@ -1,5 +1,5 @@
 import React from "react"
-import { Button } from "../ui/Button"
+import { Button } from "../ui/shadcn/ui/button"
 import { Save, Plus } from "lucide-react"
 
 type Props = {
@@ -24,26 +24,24 @@ export const Toolbar: React.FC<Props> = ({
           </span>
         )}
       </div>
+
+      {/* Save button */}
       <Button
         onClick={onSave}
         disabled={!hasUnsavedChanges || isSaving}
-        className={`p-2 rounded ${
-          hasUnsavedChanges ? "bg-[#034C53] text-white" : "bg-gray-200 text-gray-400"
-        }`}
+        size="icon"
+        variant={hasUnsavedChanges ? "default" : "outline"}
       >
-        <Save
-          className={`h-5 w-5 ${
-            hasUnsavedChanges ? "text-[#034C53]" : "text-gray-400"
-          }`}
-        />
+        <Save className="h-5 w-5" />
       </Button>
-      <Button 
-        onClick={onAddNode} 
-        className={`p-2 rounded ${
-          hasUnsavedChanges ? "bg-[#034C53] text-white" : "bg-gray-200 text-gray-400"
-        }`}
+
+      {/* Add node button */}
+      <Button
+        onClick={onAddNode}
+        size="icon"
+        variant="default"
       >
-        <Plus className="h-5 w-5 text-[#034C53]" />
+        <Plus className="h-5 w-5" />
       </Button>
     </div>
   )

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import type { FormProps } from "./authProps"; 
 import AuthInput from "./AuthInput";
+import { Button } from "../components/ui/shadcn/ui/button";
 
 
 function AuthForm({ title, onSubmit, error,  ctaText,  ctaLink,  ctaLinkText,  setEmail,  setPassword,  buttonText, setFirstName, setLastName, isRegister = false}: FormProps) {
@@ -29,12 +30,9 @@ function AuthForm({ title, onSubmit, error,  ctaText,  ctaLink,  ctaLinkText,  s
       </div>
 
       {/* Botón */}
-      <button
-        onClick={onSubmit}
-        className="w-full bg-[#00303F] text-white py-3 rounded-xl font-semibold transition-all hover:bg-[#034C53] focus:ring-2 focus:ring-[#FFD166]"
-      >
+      <Button onClick={onSubmit} className="w-full">
         {buttonText}
-      </button>
+      </Button>
 
       {/* CTA */}
       <span className="flex justify-center gap-1 text-sm">

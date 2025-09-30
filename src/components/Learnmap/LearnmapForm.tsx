@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Button } from "../ui/Button";
+import { Button } from "../ui/shadcn/ui/button";
 import { Input } from "../ui/Input";
 import {
   Select,
@@ -165,7 +165,12 @@ function LearnMapForm({ onSubmit, defaultValues, submitLabel = "Create" }: Learn
                       }
                     }}
                   />
-                  <Button type="button" onClick={handleAddTag} >
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    padding="tight"
+                    onClick={handleAddTag}
+                  >
                     Add
                   </Button>
                 </div>
@@ -223,7 +228,7 @@ function LearnMapForm({ onSubmit, defaultValues, submitLabel = "Create" }: Learn
           )}
         />
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" size="lg" radius="md">
           {submitLabel}
         </Button>
       </form>

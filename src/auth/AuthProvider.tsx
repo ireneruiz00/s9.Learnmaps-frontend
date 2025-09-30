@@ -29,7 +29,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   try {
         //Actualiza el token en apiClient
         const token = await firebaseUser.getIdToken()
-        console.log("Token enviado al backend:", token.slice(0,20) + "...")
 
         apiClient.defaults.headers.common["Authorization"] = `Bearer ${token}`
         

@@ -14,13 +14,10 @@ export const CreateLearnmapButton: React.FC<CreateLearnmapButtonProps> = ({ coll
       <Button
         onClick={() => setOpen(true)}
         variant="default"
-        className={`
-          flex items-center justify-center gap-2 rounded-xl transition-all shadow-sm
-          bg-[#034C53] text-white hover:bg-[#034C53]/80
-          ${collapsed ? "w-10 h-10 p-0" : "px-4 py-2"}
-        `}
+        radius="full"
+        padding="tight"
       >
-        <span className="text-lg text-white">+</span>
+        <span className="text-lg">+</span>
         {!collapsed && <span>Create Learnmap</span>}
       </Button>
 

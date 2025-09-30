@@ -1,7 +1,8 @@
 import { signOut } from "firebase/auth"
 import { auth } from "../firebase"
 import { useNavigate } from "react-router-dom"
-import { LogOut } from "lucide-react" // nice logout icon
+import { LogOut } from "lucide-react"
+import { Button } from "../components/ui/shadcn/ui/button"
 
 type AuthButtonProps = {
   collapsed?: boolean
@@ -20,16 +21,9 @@ export default function AuthButton({ collapsed }: AuthButtonProps) {
   }
 
   return (
-    <button
-      onClick={handleLogout}
-      className={`
-        flex items-center justify-center gap-2 rounded-md transition-all
-        ${collapsed ? "w-10 h-10 p-0" : "w-full px-4 py-2"}
-        bg-[#034C53] text-white hover:bg-[#034C53]/80
-      `}
-    >
+    <Button onClick={handleLogout} variant="outline" radius="lg" className="w-full">
       <LogOut className="w-5 h-5" />
       {!collapsed && <span>Logout</span>}
-    </button>
+    </Button>
   )
 }

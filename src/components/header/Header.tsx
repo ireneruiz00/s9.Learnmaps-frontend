@@ -2,7 +2,7 @@ import { useState } from "react";
 import Menu from "./Menu";
 import UserMenu from "./UserMenu";
 import { NavLink } from "react-router-dom";
-import logoIcon from "../../assets/logoRecapp.png";
+import logoIcon from "../../assets/logoRecappInline.png";
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -14,7 +14,7 @@ function Header() {
             to="/home"
             className="flex items-center justify-center text-[#034C53] font-bold text-xl"
           >
-            <img src={logoIcon} alt="LM" className="h-8 w-auto" />
+            <img src={logoIcon} alt="LM" className="h-30 w-35" />
           </NavLink>
           <Menu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
         </div>
