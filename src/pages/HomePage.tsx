@@ -104,6 +104,7 @@ export default function HomePage() {
               key={lm._id} 
               learnmap={lm}
               readOnly={true}
+              showCompletedStyle={false}
               onCardClick={() => handleLearnmapClick(lm._id)} 
             />
           ))}

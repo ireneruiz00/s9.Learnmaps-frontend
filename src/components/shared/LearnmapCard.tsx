@@ -12,6 +12,7 @@ type Props = {
   onDelete?: (id: string) => void;
   readOnly?: boolean;
   onCardClick?: () => void;
+  showCompletedStyle?: boolean; // Nueva prop
 };
 
 export const LearnmapCard: React.FC<Props> = ({ 
@@ -19,7 +20,8 @@ export const LearnmapCard: React.FC<Props> = ({
   onUpdate, 
   onDelete, 
   readOnly = false,
-  onCardClick 
+  onCardClick,
+  showCompletedStyle = true // Por defecto mantiene el comportamiento actual
 }) => {
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
@@ -28,6 +30,9 @@ export const LearnmapCard: React.FC<Props> = ({
 
   const isOwner = profile?._id === (typeof learnmap.user === 'string' ? learnmap.user : learnmap.user._id);
   const finalReadOnly = readOnly || !isOwner;
+  const isCompleted = learnmap.status === "completed";
+  // Solo aplicar el estilo de completed si showCompletedStyle es true
+  const applyCompletedStyle = showCompletedStyle && isCompleted;
 
   const handleUpdate = async (values: LearnmapFormValues) => {
     setLoading(true);
@@ -58,7 +63,7 @@ export const LearnmapCard: React.FC<Props> = ({
   const toggleCompleted = async () => {
     if (finalReadOnly) return;
     try {
-      const newStatus = learnmap.status === "completed" ? "active" : "completed";
+      const newStatus = isCompleted ? "active" : "completed";
       const updated = await updateLearnmap(learnmap._id, { ...learnmap, status: newStatus });
       onUpdate?.(updated);
     } catch (err) {
@@ -86,21 +91,21 @@ export const LearnmapCard: React.FC<Props> = ({
     <>
       <div
         className={`rounded-2xl shadow-md hover:shadow-lg transition-all p-5 cursor-pointer border 
-          ${learnmap.status === "completed" ? "bg-[#034C53]/70 text-white border-transparent" : "bg-white border-gray-100"} 
+          ${applyCompletedStyle ? "bg-[#034C53]/70 text-white border-transparent" : "bg-white border-gray-100"} 
           flex flex-col justify-between h-full`}
         onDoubleClick={handleCardClick}
       >
         <div>
           <div className="flex justify-between items-start">
             <div>
-              <h3 className={`font-semibold text-lg ${learnmap.status === "completed" ? "line-through text-white/80" : "text-gray-800"}`}>
+              <h3 className={`font-semibold text-lg ${applyCompletedStyle ? "line-through text-white/80" : "text-gray-800"}`}>
                 {learnmap.title}
               </h3>
-              <p className={`text-sm mt-1 ${learnmap.status === "completed" ? "text-white/70" : "text-gray-500"}`}>
+              <p className={`text-sm mt-1 ${applyCompletedStyle ? "text-white/70" : "text-gray-500"}`}>
                 {learnmap.description}
               </p>
             </div>
-            <span className={`text-xs px-2 py-1 rounded-full ${learnmap.status === "completed" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`}>
+            <span className={`text-xs px-2 py-1 rounded-full ${applyCompletedStyle ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`}>
               {typeof learnmap.category === 'string' ? 'Category' : learnmap.category?.category || "Uncategorized"}
             </span>
           </div>
@@ -108,19 +113,26 @@ export const LearnmapCard: React.FC<Props> = ({
           {learnmap.tags?.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {learnmap.tags.map((tag: string, i: number) => (
-                <span key={i} className={`text-xs px-2 py-1 rounded-full ${learnmap.status === "completed" ? "bg-white/20 text-white" : "bg-[#034C53]/10 text-[#034C53]"}`}>
+                <span key={i} className={`text-xs px-2 py-1 rounded-full ${applyCompletedStyle ? "bg-white/20 text-white" : "bg-[#034C53]/10 text-[#034C53]"}`}>
                   {tag}
                 </span>
               ))}
             </div>
           )}
 
-          <div className={`mt-4 text-xs ${learnmap.status === "completed" ? "text-white/70" : "text-gray-500"}`}>
+          <div className={`mt-4 text-xs ${applyCompletedStyle ? "text-white/70" : "text-gray-500"}`}>
             Visibility: <span className="font-medium">{learnmap.visibility}</span>
           </div>
 
+          {/* Mostrar status cuando showCompletedStyle es false */}
+          {!showCompletedStyle && (
+            <div className={`mt-2 text-xs text-gray-500`}>
+              Status: <span className="font-medium capitalize">{learnmap.status}</span>
+            </div>
+          )}
+
           {finalReadOnly && typeof learnmap.user !== 'string' && (
-            <div className={`mt-2 text-xs ${learnmap.status === "completed" ? "text-white/70" : "text-gray-500"}`}>
+            <div className={`mt-2 text-xs ${applyCompletedStyle ? "text-white/70" : "text-gray-500"}`}>
               Created by: <span className="font-medium">{getAuthorUsername()}</span>
             </div>
           )}
@@ -129,7 +141,7 @@ export const LearnmapCard: React.FC<Props> = ({
         {!finalReadOnly && (
           <div className="mt-5 flex justify-between items-center">
             <label className="flex items-center gap-2 text-xs cursor-pointer select-none">
-              <input type="checkbox" checked={learnmap.status === "completed"} onChange={toggleCompleted} className="w-4 h-4" />
+              <input type="checkbox" checked={isCompleted} onChange={toggleCompleted} className="w-4 h-4" />
               Completed
             </label>
 
@@ -142,7 +154,7 @@ export const LearnmapCard: React.FC<Props> = ({
        
         {finalReadOnly && (
           <div className="mt-5 text-center">
-            <p className={`text-xs ${learnmap.status === "completed" ? "text-white/70" : "text-gray-500"}`}>
+            <p className={`text-xs ${applyCompletedStyle ? "text-white/70" : "text-gray-500"}`}>
               Double-click to view in read-only mode
             </p>
           </div>
