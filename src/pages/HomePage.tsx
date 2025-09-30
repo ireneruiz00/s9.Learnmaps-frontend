@@ -30,7 +30,6 @@ export default function HomePage() {
       const data = await searchLearnmaps({
         q: search,
         category: filterCategory,
-        // Nota: visibility se filtra del lado del servidor o se asume que solo retorna públicos
       } as any) // Cast temporal hasta que se actualice el tipo del servicio
       
       // Filtrar learnmaps propios del explorador
@@ -55,8 +54,10 @@ export default function HomePage() {
 
   // Recargar cada vez que cambie search o category
   useEffect(() => {
-    loadLearnmaps()
-  }, [search, filterCategory])
+    if (profile) {
+      loadLearnmaps()
+    }
+  }, [search, filterCategory, profile])
 
   const handleLearnmapClick = (learnmapId: string) => {
     navigate(`/learnmap/${learnmapId}`, { state: { readOnly: true } })
