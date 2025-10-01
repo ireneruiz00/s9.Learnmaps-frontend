@@ -43,18 +43,21 @@ export const getMyLearnmaps = () =>
 export const getPublicLearnmaps = () =>
   apiClient.get("/learnmap/public").then((r) => r.data)
 
-export const searchLearnmaps = (params: {
+export const searchLearnmaps = async (params: {
   category?: string
   tags?: string[]
   q?: string
   visibility?: "public" | "private"
+  status?: "active" | "completed"
 }) => {
   const query = new URLSearchParams()
   if (params.category) query.append("category", params.category)
   if (params.tags?.length) query.append("tags", params.tags.join(","))
   if (params.q) query.append("q", params.q)
+  if (params.status) query.append("status", params.status)
 
-  return apiClient.get(`/learnmap/search?${query.toString()}`).then((r) => r.data)
+  const r = await apiClient.get(`/learnmap/search?${query.toString()}`)
+  return r.data
 }
 
 export const fetchCategories = () =>

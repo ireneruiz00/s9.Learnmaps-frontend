@@ -13,6 +13,7 @@ export default function HomePage() {
 
   const [search, setSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState("")
+  const [filterStatus, setFilterStatus] = useState("")
   const [categories, setCategories] = useState<{_id: string, category: string}[]>([])
 
   const navigate = useNavigate()
@@ -30,7 +31,10 @@ export default function HomePage() {
       const data = await searchLearnmaps({
         q: search,
         category: filterCategory,
-      } as any) // Cast temporal hasta que se actualice el tipo del servicio
+        status: (filterStatus === "active" || filterStatus === "completed") 
+          ? filterStatus as "active" | "completed"
+          : undefined,
+      }) 
       
       // Filtrar learnmaps propios del explorador
       const filteredData = data.filter((lm: Learnmap) => {
@@ -57,7 +61,7 @@ export default function HomePage() {
     if (profile) {
       loadLearnmaps()
     }
-  }, [search, filterCategory, profile])
+  }, [search, filterCategory, filterStatus, profile])
 
   const handleLearnmapClick = (learnmapId: string) => {
     navigate(`/learnmap/${learnmapId}`, { state: { readOnly: true } })
@@ -86,8 +90,8 @@ export default function HomePage() {
         setFilterCategory={setFilterCategory}
         filterVisibility="" 
         setFilterVisibility={() => {}}
-        filterStatus="" 
-        setFilterStatus={() => {}}
+        filterStatus={filterStatus} 
+        setFilterStatus={setFilterStatus}
         learnmaps={categories.map(c => ({ category: c } as any))} 
         showVisibilityFilter={false} 
         showStatusFilter={false} 

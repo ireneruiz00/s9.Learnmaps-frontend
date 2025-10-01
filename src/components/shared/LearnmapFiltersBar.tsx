@@ -11,8 +11,8 @@ type LearnmapFiltersBarProps = {
   filterStatus: string;
   setFilterStatus: (value: string) => void;
   learnmaps: Learnmap[];
-  showVisibilityFilter?: boolean; // Nuevo prop opcional
-  showStatusFilter?: boolean; // Nuevo prop opcional
+  showVisibilityFilter?: boolean; 
+  showStatusFilter?: boolean; 
 };
 
 export const LearnmapFiltersBar: React.FC<LearnmapFiltersBarProps> = ({
