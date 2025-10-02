@@ -1,13 +1,19 @@
-import { signOut } from "firebase/auth";
-import { auth } from "../firebase"; 
-import { useNavigate } from "react-router-dom";
+import { signOut } from "firebase/auth"
+import { auth } from "../firebase"
+import { useNavigate } from "react-router-dom"
+import { LogOut } from "lucide-react"
+import { Button } from "../components/ui/shadcn/ui/button"
 
-export default function AuthButton() {
+type AuthButtonProps = {
+  collapsed?: boolean
+}
+
+export default function AuthButton({ collapsed }: AuthButtonProps) {
   const navigate = useNavigate()
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await signOut(auth)
       setTimeout(() => navigate("/"), 1)
     } catch (error) {
       console.error("Error signing out:", error)
@@ -15,11 +21,9 @@ export default function AuthButton() {
   }
 
   return (
-    <button
-      onClick={handleLogout}
-      className="bg-[#00303F] text-[#4BBFE0] border border-[#4BBFE0] font-semibold py-2 px-6 rounded hover:bg-[#00303F]/55 text-xl"
-    >
-      Logout
-    </button>
+    <Button onClick={handleLogout} variant="outline" radius="lg" className="w-full">
+      <LogOut className="w-5 h-5" />
+      {!collapsed && <span>Logout</span>}
+    </Button>
   )
 }

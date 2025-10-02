@@ -6,7 +6,11 @@ function HeaderLayout() {
   return (
     <>
         <Header/>
-        <Outlet/>
+        <div
+        className={`transition-all duration-200 ml-2 md:ml-14`} 
+      >
+        <Outlet />
+      </div>
     </>
   )
 }

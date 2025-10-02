@@ -1,19 +1,26 @@
-import { useState } from "react"
-import Menu from "./Menu"
-import UserMenu from "./UserMenu"
+import { useState } from "react";
+import Menu from "./Menu";
+import UserMenu from "./UserMenu";
+import { NavLink } from "react-router-dom";
+import logoIcon from "../../assets/logoInlineH.png"
 
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="flex items-center justify-between bg-[#EF8772] px-4 py-2">
-      {/* Left: logo + menú hamburguesa */}
-      <Menu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-
-      {/* Right: menú usuario */}
-      <UserMenu/>
+    <header className="flex items-center justify-between bg-white shadow-md border-r px-4 py-2 h-17">
+        <div className="flex items-center gap-4">
+          <NavLink
+            to="/home"
+            className="flex items-center justify-center text-[#034C53] font-bold text-xl"
+          >
+            <img src={logoIcon} alt="LM" className="h-18 w-50" />
+          </NavLink>
+          <Menu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+        </div>
+      <UserMenu />
     </header>
-  )
+  );
 }
 
-export default Header
+export default Header;
