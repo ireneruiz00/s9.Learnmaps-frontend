@@ -97,20 +97,18 @@ export const useCanvasHandlers = (
   );
 
   const handleDeleteNode = useCallback(
-    (nodeId: string, selectedNode: Node | null) => {
-      if (readOnly) return;
+  (nodeId: string) => {
+    if (readOnly) return;
 
-      setNodes((nds) => nds.filter((n) => n.id !== nodeId));
-      setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
-      
-      if (selectedNode?.id === nodeId) {
-        setSelectedNode(null);
-      }
-      
-      deferredSaveToHistory();
-    },
-    [setNodes, setEdges, setSelectedNode, deferredSaveToHistory, readOnly]
-  );
+    setNodes((nds) => nds.filter((n) => n.id !== nodeId));
+    setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
+
+    setSelectedNode((prev) => (prev?.id === nodeId ? null : prev));
+
+    deferredSaveToHistory();
+  },
+  [setNodes, setEdges, setSelectedNode, deferredSaveToHistory, readOnly]
+);
 
   return {
     updateNodeData,

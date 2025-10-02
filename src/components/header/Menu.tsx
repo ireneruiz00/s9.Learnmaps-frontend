@@ -52,7 +52,7 @@ export default function Menu({ menuOpen, setMenuOpen }: MenuProps) {
         ref={containerRef}
         onMouseEnter={() => !menuOpen && setHoverOpen(true)}
         onMouseLeave={() => !menuOpen && setHoverOpen(false)}
-        className={`fixed top-14 left-0 h-[calc(100%-56px)] z-50 flex flex-col justify-between transition-all duration-200
+        className={`fixed top-17 left-0 h-[calc(100%-56px)] z-50 flex flex-col justify-between transition-all duration-200
           ${expanded ? "w-64 p-4" : "w-14 p-2"}
           bg-white shadow-md border-r
         `}

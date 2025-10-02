@@ -8,7 +8,6 @@ function HeaderLayout() {
         <Header/>
         <div
         className={`transition-all duration-200 ml-2 md:ml-14`} 
-        // ml-14 = sidebar collapsed width, md:ml-64 = expanded on larger screens
       >
         <Outlet />
       </div>

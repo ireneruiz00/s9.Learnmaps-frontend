@@ -262,6 +262,12 @@ export const LearnmapCanvasInner: React.FC<Props> = ({ learnmapId }) => {
               }
             }}
             onClose={() => setSelectedNode(null)}
+            onDelete={() => {
+              if (selectedNode) {
+                handleDeleteNode(selectedNode.id);
+                setSelectedNode(null);
+              }
+            }}
           />
         )}
       </div>

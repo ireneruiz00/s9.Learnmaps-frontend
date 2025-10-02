@@ -5,10 +5,12 @@ export function NodeEditorSidebar({
   node,
   onChange,
   onClose,
+  onDelete,
 }: {
   node: any | null;
   onChange: (data: any) => void;
   onClose: () => void;
+  onDelete: () => void;
 }) {
   const [localData, setLocalData] = useState<any>({});
 
@@ -117,6 +119,12 @@ export function NodeEditorSidebar({
         onChange={(e) => updateField("rotation", Number(e.target.value))}
         className="w-full mb-4"
       />
+      <Button
+        className="w-full mb-2 bg-red-600 hover:bg-red-700"
+        onClick={onDelete}
+      >
+        Delete Node
+      </Button>
 
       <Button className="w-full bg-[#034C53]" onClick={onClose}>
         OK

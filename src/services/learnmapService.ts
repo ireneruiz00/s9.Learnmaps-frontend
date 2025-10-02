@@ -38,8 +38,6 @@ export const getMyLearnmaps = () =>
     return r.data
   })
 
-  
-
 export const getPublicLearnmaps = () =>
   apiClient.get("/learnmap/public").then((r) => r.data)
 
